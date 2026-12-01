@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AteşGPT - TÜBİTAK</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #121216; color: #f5f5f7; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 12px; }
+    .app { width: 100%; max-width: 460px; height: 85vh; background: #1d1e26; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
+    .header { background: linear-gradient(90deg, #ff4d00, #ff9900); padding: 14px 16px; font-weight: bold; font-size: 18px; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+    .clear-btn { background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.35); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+    .chat { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .msg { padding: 10px 14px; border-radius: 12px; max-width: 82%; line-height: 1.4; word-wrap: break-word; }
+    .bot { background: #2b2d3b; align-self: flex-start; }
+    .user { background: #ff5e1a; color: #fff; align-self: flex-end; }
+    .input-area { display: flex; padding: 10px; background: #16171d; gap: 8px; }
+    input { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #333646; background: #232530; color: #fff; font-size: 15px; }
+    button { padding: 0 16px; border: none; border-radius: 10px; background: #ff5e1a; color: #fff; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <span>AteşGPT</span>
+      <button class="clear-btn" onclick="temizle()">Temizle</button>
+    </div>
+    <div id="chat" class="chat">
+      <div class="msg bot">Selam! Ben AteşGPT. 'selam', 'tübitak', 'bilmece' yazabilir veya '12*5+8' gibi işlem sorabilirsin.</div>
+    </div>
+    <div class="input-area">
+      <input id="inp" type="text" placeholder="Mesaj veya işlem yaz..." />
+      <button onclick="gonder()">Gönder</button>
+    </div>
+  </div>
+  <script>
+    let ad = null;
+    const cevaplar = {
+      "selam": ["Selam! Ben AteşGPT. Alevler hazır, ne konuşuyoruz?"],
+      "nasılsın": ["AteşGPT tam enerji çalışıyor! Sen nasılsın?"],
+      "adın ne": ["Benim adım AteşGPT."],
+      "tübitak": ["TÜBİTAK sunumunda tarayıcı üzerinden anında test edilebilir!"],
+      "bilmece": ["Dal üstünde kürk, salkım salkım üzüm. Nedir?"]
+    };
+    function islem(m) {
+      const t = m.replace(/[^0-9+\-*/().]/g, "");
+      if (!/[0-9]/.test(t) || !/[+\-*/]/.test(t)) return null;
+      try {
+        const s = Function('"use strict";return (' + t + ')')();
+        return typeof s === "number" && isFinite(s) ? "Hesapladım (" + t + ") = " + s : null;
+      } catch {
+        return null;
+      }
+    }
+    function yanit(m) {
+      const k = m.toLowerCase().trim();
+      const im = m.trim().match(/^(?:adım|benim adım|ben)\s+([a-zçğıöşüA-ZÇĞİÖŞÜ]+)$/i);
+      if (im) {
+        ad = im[1].charAt(0).toUpperCase() + im[1].slice(1).toLowerCase();
+        return "Memnun oldum " + ad + "!";
+      }
+      const c = islem(k);
+      if (c) return c;
+      for (const a of Object.keys(cevaplar)) {
+        if (k.includes(a)) {
+          const l = cevaplar[a];
+          const r = l[Math.floor(Math.random() * l.length)];
+          return ad ? ad + ", " + r : r;
+        }
+      }
+      return "Bu konuya henüz cevap eklenmedi ama geliştirilebilir!";
+    }
+    function ekle(t, k) {
+      const c = document.getElementById("chat");
+      const d = document.createElement("div");
+      d.className = "msg " + k;
+      d.textContent = t;
+      c.appendChild(d);
+      c.scrollTop = c.scrollHeight;
+    }
+    function gonder() {
+      const i = document.getElementById("inp");
+      const t = i.value.trim();
+      if (!t) return;
+      ekle(t, "user");
+      i.value = "";
+      setTimeout(() => ekle(yanit(t), "bot"), 120);
+    }
+    function temizle() {
+      ad = null;
+      document.getElementById("chat").innerHTML = '<div class="msg bot">Sohbet temizlendi!</div>';
+    }
+    document.getElementById("inp").addEventListener("keydown", e => {
+      if (e.key === "Enter") gonder();
+    });
+  </script>
+</body>
+</html>
