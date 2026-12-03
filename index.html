@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -232,7 +233,7 @@
       <input
         type="text"
         id="messageInput"
-        placeholder="Mesaj veya işlem yaz... 🔥"
+        placeholder="Mesaj, bilgi veya işlem yaz... 🔥"
         autocomplete="off"
       />
       <button id="sendBtn" type="submit">🔥 Gönder</button>
@@ -261,7 +262,7 @@
     const defaultMessages = [
       {
         sender: "bot",
-        text: "🔥 Selam! Ben AteşGPT 🔥 'selam', 'tübitak', 'bilmece', 'akran zorbalığı', 'geçmiş' veya 'seni yapan kim' yazabilir, görsel gönderebilir ya da '12*5+8' gibi işlem sorabilirsin 🔥",
+        text: "🔥 Selam! Ben AteşGPT 🔥 Bilim, uzay, teknoloji, Tübitak, bilmece, akran zorbalığı, Bil Koleji öğretmenleri veya 'seni yapan kim' hakkında sorular sorabilirsin 🔥",
         image: null
       }
     ];
@@ -287,7 +288,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
       } catch (err) {
-        console.warn("Geçmiş kaydedilemedi (görsel boyutu büyük olabilir):", err);
+        console.warn("Geçmiş kaydedilemedi:", err);
       }
     }
 
@@ -352,7 +353,7 @@
       return summary;
     }
 
-    // Dinamik yanıt üreten motor
+    // Genişletilmiş Bilgi Motoru (Bil Koleji ve Diğer Konular)
     function yanitUret(userText, hasImage) {
       const clean = userText.trim();
       const lower = clean.toLowerCase();
@@ -364,6 +365,30 @@
         lower.includes("yapımcın kim")
       ) {
         return "🔥 Cihangir Güleryüz ve Ali Niyazi yaptı 🔥";
+      }
+
+      // Bil Koleji Öğretmenleri
+      if (
+        lower.includes("bil koleji") ||
+        lower.includes("öğretmen") ||
+        lower.includes("ogretmen") ||
+        lower.includes("dilara") ||
+        lower.includes("burhan") ||
+        lower.includes("damla") ||
+        lower.includes("mehmet") ||
+        lower.includes("ceyda") ||
+        lower.includes("ataberk")
+      ) {
+        return (
+          "🔥 Bil Koleji Öğretmenleri Kadrosu 🔥\n" +
+          "• Dilara Gamze Dokurlar\n" +
+          "• Burhan Gökoğuz\n" +
+          "• Damla Medebber\n" +
+          "• Mehmet\n" +
+          "• Ceyda\n" +
+          "• Ataberk Buharalı\n\n" +
+          "Tüm öğretmenlerimize selamlar ve sevgiler! 🔥"
+        );
       }
 
       if (lower.includes("akran zorbalığı") || lower.includes("zorbalık")) {
@@ -383,15 +408,23 @@
       }
 
       if (lower.includes("selam") || lower.includes("merhaba")) {
-        return "🔥 Selam! Ateş gibi hazırım, bugün sana nasıl yardımcı olabilirim? 🔥";
+        return "🔥 Selam! Ateş gibi hazırım, bugün sana bilgi vermek veya yardımcı olmak için buradayım! 🔥";
       }
 
       if (lower.includes("tübitak") || lower.includes("tubitak")) {
-        return "🔥 TÜBİTAK projelerinde araştırma sorusu, yöntem, bulgular ve toplumsal fayda çok önemlidir. Hangi konu üzerinde çalışıyorsun? 🔥";
+        return "🔥 TÜBİTAK projelerinde araştırma sorusu, yöntem, bulgular ve toplumsal fayda çok önemlidir. Bilimsel projelerinde her zaman yanındayım! 🔥";
       }
 
       if (lower.includes("bilmece")) {
-        return "🔥 Bilmece: Kat kat açılır, içi bilgiyle saçılır, okuyana ışık olur. Nedir? (Cevap için 'cevap' yazabilirsin veya kendi bilmeceni sorabilirsin!) 🔥";
+        return "🔥 Bilmece: Kat kat açılır, içi bilgiyle saçılır, okuyana ışık olur. Nedir? (Kitap!) Başka bilmece ister misin? 🔥";
+      }
+
+      if (lower.includes("uzay") || lower.includes("gezegen") || lower.includes("güneş")) {
+        return "🔥 Uzay ve Astronomi: Güneş sistemimizde 8 gezegen vardır (Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs, Neptün). Evren ise milyarlarca galaksiden oluşur! 🔥";
+      }
+
+      if (lower.includes("yapay zeka") || lower.includes("teknoloji")) {
+        return "🔥 Yapay Zeka: Bilgisayarların insan gibi düşünmesi, öğrenmesi ve problem çözmesi sağlayan teknolojidir. Tıpkı şu an seninle geliştirdiğimiz AteşGPT gibi! 🔥";
       }
 
       const calcResult = tryCalculate(clean);
@@ -400,17 +433,17 @@
       }
 
       if (hasImage && !lower) {
-        return "🔥 Görselini aldım! Bu görselle ilgili ne sormak veya ne yapmamı istersin? 🔥";
+        return "🔥 Görselini aldım! Bu harika görselle ilgili ne sormak veya ne yapmamı istersin? 🔥";
       }
 
       if (hasImage && lower) {
-        return `🔥 Görselini ve "${clean}" notunu aldım! "${clean}" konusunda tam olarak ne yapmamı istersin? 🔥`;
+        return `🔥 Görselini ve "${clean}" notunu aldım! Harika bir paylaşım 🔥`;
       }
 
       const templates = [
-        `🔥 "${clean}" hakkında konuştuk! Bu konuda hangi detayı merak ediyorsun? 🔥`,
-        `🔥 Anladım, "${clean}" dedin. İstersen bunu adım adım inceleyelim veya başka bir komut deneyelim 🔥`,
-        `🔥 "${clean}" notunu aldım! 'selam', 'tübitak', 'bilmece', 'akran zorbalığı', 'geçmiş', 'seni yapan kim' veya matematik işlemleriyle de devam edebilirsin 🔥`
+        `🔥 "${clean}" konusunu kaydettim! Bilim, teknoloji, uzay veya Bil Koleji hakkında başka ne öğrenmek istersin? 🔥`,
+        `🔥 Anladım, "${clean}" dedin. Bu konuda derinlemesine bir araştırma yapabiliriz veya başka bir şey sorabilirsin 🔥`,
+        `🔥 "${clean}" notunu aldım! 'bil koleji öğretmenleri', 'akran zorbalığı', 'uzay' veya 'tübitak' gibi konuları da sorabilirsin 🔥`
       ];
 
       const chosen = templates[fallbackIndex % templates.length];
