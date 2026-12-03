@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -241,7 +240,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "atesgpt_sohbet_gecmisi_v1";
+    const STORAGE_KEY = "atesgpt_sohbet_gecmisi_v2";
 
     const chatArea = document.getElementById("chatArea");
     const chatForm = document.getElementById("chatForm");
@@ -353,7 +352,6 @@
       return summary;
     }
 
-    // Genişletilmiş Bilgi Motoru (Bil Koleji ve Diğer Konular)
     function yanitUret(userText, hasImage) {
       const clean = userText.trim();
       const lower = clean.toLowerCase();
@@ -367,7 +365,6 @@
         return "🔥 Cihangir Güleryüz ve Ali Niyazi yaptı 🔥";
       }
 
-      // Bil Koleji Öğretmenleri
       if (
         lower.includes("bil koleji") ||
         lower.includes("öğretmen") ||
@@ -378,8 +375,7 @@
         lower.includes("mehmet") ||
         lower.includes("ceyda") ||
         lower.includes("ataberk")
-        
-       {
+      ) {
         return (
           "🔥 Bil Koleji Öğretmenleri Kadrosu 🔥\n" +
           "• Dilara Gamze Dokurlar\n" +
@@ -520,4 +516,5 @@
   </script>
 </body>
 </html>
+
 
