@@ -31,6 +31,19 @@
       display: flex;
       flex-direction: column;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    /* Kırmızı Yasaklı Kelime Uyarısı */
+    #alertBanner {
+      display: none;
+      background-color: #ff3333;
+      color: #ffffff;
+      padding: 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: bold;
+      animation: fadeIn 0.3s ease;
     }
 
     .header {
@@ -44,13 +57,13 @@
     }
 
     .header h1 {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: bold;
     }
 
     .header-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
     }
 
     .header-btn {
@@ -58,8 +71,8 @@
       color: #ffffff;
       border: none;
       border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
+      padding: 6px 8px;
+      font-size: 11px;
       font-weight: bold;
       cursor: pointer;
     }
@@ -204,13 +217,104 @@
     #sendBtn:hover {
       background-color: #e66e00;
     }
+
+    /* Admin Modal / Pencere Stili */
+    .modal-overlay {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background-color: #1c202d;
+      width: 100%;
+      max-width: 380px;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #303647;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-content h2 {
+      font-size: 18px;
+      color: #ff7b00;
+      margin-bottom: 4px;
+    }
+
+    .modal-input {
+      background-color: #14161f;
+      color: #ffffff;
+      border: 1px solid #303647;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: #ff7b00;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background-color: #ff7b00;
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background-color: #373d52;
+      color: #ffffff;
+    }
+
+    .bad-words-list {
+      max-height: 100px;
+      overflow-y: auto;
+      background-color: #14161f;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #ff9999;
+    }
   </style>
 </head>
 <body>
   <div class="app">
+    <!-- Kırmızı Uyarı Alanı -->
+    <div id="alertBanner">Bu kelime yasaklandı, yazamazsınız! 🔥</div>
+
     <div class="header">
       <h1>🔥 AteşGPT 🔥</h1>
       <div class="header-actions">
+        <button class="header-btn" id="adminBtn" type="button">🔒 Admin</button>
         <button class="header-btn" id="historyBtn" type="button">🔥 Geçmiş</button>
         <button class="header-btn" id="clearBtn" type="button">🔥 Temizle</button>
       </div>
@@ -237,31 +341,93 @@
       />
       <button id="sendBtn" type="submit">🔥 Gönder</button>
     </form>
+
+    <!-- Admin Giriş ve Panel Modalı -->
+    <div class="modal-overlay" id="adminModal">
+      <div class="modal-content" id="loginBox">
+        <h2>🔒 Admin Girişi</h2>
+        <p style="font-size: 12px; color: #a0a6b8;">Lütfen yönetici bilgilerinizi girin.</p>
+        <input type="text" id="adminUser" class="modal-input" placeholder="Kullanıcı Adı" autocomplete="off" />
+        <input type="password" id="adminPass" class="modal-input" placeholder="Şifre" />
+        <div class="modal-btns">
+          <button class="modal-btn btn-secondary" id="loginCancelBtn" type="button">İptal</button>
+          <button class="modal-btn btn-primary" id="loginSubmitBtn" type="button">Giriş Yap</button>
+        </div>
+      </div>
+
+      <div class="modal-content" id="panelBox" style="display: none;">
+        <h2>⚙️ Admin Paneli</h2>
+        <p style="font-size: 12px; color: #a0a6b8;">Yasaklanacak kelimeyi ekleyin:</p>
+        <input type="text" id="newBadWord" class="modal-input" placeholder="Örn: yasaklikelime" autocomplete="off" />
+        <button class="modal-btn btn-primary" id="addWordBtn" type="button">Kelimeyi Yasakla</button>
+        
+        <p style="font-size: 12px; color: #a0a6b8; margin-top: 4px;">Yasaklı Kelimeler Listesi:</p>
+        <div class="bad-words-list" id="badWordsList">Henüz yasaklı kelime yok.</div>
+        
+        <div class="modal-btns">
+          <button class="modal-btn btn-secondary" id="panelCloseBtn" type="button">Kapat / Çıkış</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "atesgpt_sohbet_gecmisi_v2";
+    const STORAGE_KEY = "atesgpt_sohbet_gecmisi_v3";
+    const BAD_WORDS_KEY = "atesgpt_yasakli_kelimeler_v1";
 
     const chatArea = document.getElementById("chatArea");
     const chatForm = document.getElementById("chatForm");
     const messageInput = document.getElementById("messageInput");
     const clearBtn = document.getElementById("clearBtn");
     const historyBtn = document.getElementById("historyBtn");
+    const adminBtn = document.getElementById("adminBtn");
     const imgBtn = document.getElementById("imgBtn");
     const fileInput = document.getElementById("fileInput");
     const previewBar = document.getElementById("previewBar");
     const previewImg = document.getElementById("previewImg");
     const previewName = document.getElementById("previewName");
     const removeImgBtn = document.getElementById("removeImgBtn");
+    const alertBanner = document.getElementById("alertBanner");
+
+    const adminModal = document.getElementById("adminModal");
+    const loginBox = document.getElementById("loginBox");
+    const panelBox = document.getElementById("panelBox");
+    const adminUser = document.getElementById("adminUser");
+    const adminPass = document.getElementById("adminPass");
+    const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+    const loginCancelBtn = document.getElementById("loginCancelBtn");
+    const newBadWord = document.getElementById("newBadWord");
+    const addWordBtn = document.getElementById("addWordBtn");
+    const badWordsList = document.getElementById("badWordsList");
+    const panelCloseBtn = document.getElementById("panelCloseBtn");
 
     let selectedImageData = null;
     let selectedImageName = "";
     let fallbackIndex = 0;
 
+    let badWords = loadBadWords();
+
+    function loadBadWords() {
+      try {
+        const saved = localStorage.getItem(BAD_WORDS_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveBadWords() {
+      try {
+        localStorage.setItem(BAD_WORDS_KEY, JSON.stringify(badWords));
+      } catch (e) {}
+    }
+
     const defaultMessages = [
       {
         sender: "bot",
-        text: "🔥 Selam! Ben AteşGPT 🔥 Bilim, uzay, teknoloji, Tübitak, bilmece, akran zorbalığı, Bil Koleji öğretmenleri veya 'seni yapan kim' hakkında sorular sorabilirsin 🔥",
+        text: "🔥 Selam! Ben AteşGPT 🔥 Bilim, uzay, teknoloji, Tübitak, akran zorbalığı, Bil Koleji öğretmenleri veya 'seni yapan kim' hakkında sorular sorabilirsin 🔥",
         image: null
       }
     ];
@@ -277,18 +443,14 @@
             return parsed;
           }
         }
-      } catch (err) {
-        console.error("Geçmiş okunamadı:", err);
-      }
+      } catch (err) {}
       return [...defaultMessages];
     }
 
     function saveMessages() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
-      } catch (err) {
-        console.warn("Geçmiş kaydedilemedi:", err);
-      }
+      } catch (err) {}
     }
 
     function renderMessages() {
@@ -321,19 +483,32 @@
       renderMessages();
     }
 
+    function showAlert() {
+      alertBanner.style.display = "block";
+      setTimeout(() => {
+        alertBanner.style.display = "none";
+      }, 3500);
+    }
+
+    function checkBadWords(text) {
+      const lowerText = text.toLowerCase();
+      for (let word of badWords) {
+        if (lowerText.includes(word.toLowerCase())) {
+          return true;
+        }
+      }
+      return false;
+    }
+
     function tryCalculate(inputText) {
       const cleaned = inputText.replace(/\s+/g, "");
-      if (!/^[0-9+\-*/().]+$/.test(cleaned)) {
-        return null;
-      }
+      if (!/^[0-9+\-*/().]+$/.test(cleaned)) return null;
       try {
         const result = Function(`"use strict"; return (${cleaned});`)();
         if (typeof result === "number" && Number.isFinite(result)) {
           return `${inputText} = ${result} 🔥`;
         }
-      } catch (e) {
-        return null;
-      }
+      } catch (e) {}
       return null;
     }
 
@@ -448,6 +623,59 @@
       return chosen;
     }
 
+    adminBtn.addEventListener("click", () => {
+      adminUser.value = "";
+      adminPass.value = "";
+      loginBox.style.display = "flex";
+      panelBox.style.display = "none";
+      adminModal.classList.add("active");
+    });
+
+    loginCancelBtn.addEventListener("click", () => {
+      adminModal.classList.remove("active");
+    });
+
+    loginSubmitBtn.addEventListener("click", () => {
+      const u = adminUser.value.trim();
+      const p = adminPass.value.trim();
+
+      if (u === "cihangirguleryuz45" && p === "cihangir.1453.1403") {
+        loginBox.style.display = "none";
+        panelBox.style.display = "flex";
+        updateBadWordsUI();
+      } else {
+        alert("Kullanıcı adı veya şifre hatalı! 🔥");
+      }
+    });
+
+    panelCloseBtn.addEventListener("click", () => {
+      adminModal.classList.remove("active");
+    });
+
+    function updateBadWordsUI() {
+      if (badWords.length === 0) {
+        badWordsList.textContent = "Henüz yasaklı kelime yok.";
+      } else {
+        badWordsList.innerHTML = badWords.map((w, idx) => `• ${w} <span style="cursor:pointer; color:#ff4444; float:right;" onclick="removeWord(${idx})">[Sil]</span>`).join("<br>");
+      }
+    }
+
+    window.removeWord = function(index) {
+      badWords.splice(index, 1);
+      saveBadWords();
+      updateBadWordsUI();
+    };
+
+    addWordBtn.addEventListener("click", () => {
+      const word = newBadWord.value.trim();
+      if (word && !badWords.includes(word)) {
+        badWords.push(word);
+        saveBadWords();
+        newBadWord.value = "";
+        updateBadWordsUI();
+      }
+    });
+
     imgBtn.addEventListener("click", () => {
       fileInput.click();
     });
@@ -462,59 +690,4 @@
       }
 
       const reader = new FileReader();
-      reader.onload = () => {
-        selectedImageData = reader.result;
-        selectedImageName = file.name;
-        previewImg.src = selectedImageData;
-        previewName.textContent = `${selectedImageName} 🔥`;
-        previewBar.classList.add("active");
-      };
-      reader.readAsDataURL(file);
-    });
-
-    removeImgBtn.addEventListener("click", () => {
-      selectedImageData = null;
-      selectedImageName = "";
-      fileInput.value = "";
-      previewImg.src = "";
-      previewBar.classList.remove("active");
-    });
-
-    chatForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const text = messageInput.value.trim();
-      const imgToSend = selectedImageData;
-
-      if (!text && !imgToSend) return;
-
-      addMessage("user", text, imgToSend);
-
-      messageInput.value = "";
-      selectedImageData = null;
-      selectedImageName = "";
-      fileInput.value = "";
-      previewImg.src = "";
-      previewBar.classList.remove("active");
-
-      const reply = yanitUret(text, Boolean(imgToSend));
-      setTimeout(() => {
-        addMessage("bot", reply, null);
-      }, 150);
-    });
-
-    historyBtn.addEventListener("click", () => {
-      addMessage("bot", formatHistorySummary(), null);
-    });
-
-    clearBtn.addEventListener("click", () => {
-      messages = [...defaultMessages];
-      saveMessages();
-      renderMessages();
-    });
-
-    renderMessages();
-  </script>
-</body>
-</html>
-
-
+      reader.onload =
