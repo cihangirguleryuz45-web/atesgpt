@@ -16,9 +16,11 @@
     .msg { max-width: 85%; padding: 11px 13px; border-radius: 12px; font-size: 14px; line-height: 1.4; word-break: break-word; white-space: pre-line; }
     .bot-msg { align-self: flex-start; background-color: #262a36; color: #f3f4f6; border-bottom-left-radius: 4px; }
     .user-msg { align-self: flex-end; background-color: #ff7b00; color: #fff; border-bottom-right-radius: 4px; }
-    .input-box { padding: 10px; background-color: #14161f; display: flex; gap: 8px; border-top: 1px solid #242836; }
+    .msg img { max-width: 100%; border-radius: 8px; margin-top: 6px; display: block; }
+    .input-box { padding: 10px; background-color: #14161f; display: flex; gap: 6px; border-top: 1px solid #242836; align-items: center; }
+    #imgBtn { background-color: #2c3140; color: #fff; border: 1px solid #303647; border-radius: 10px; padding: 10px 12px; font-size: 16px; cursor: pointer; }
     #msgInput { flex: 1; background-color: #222632; color: #fff; border: 1px solid #303647; border-radius: 10px; padding: 11px; font-size: 14px; outline: none; }
-    #sendBtn { background-color: #ff7b00; color: #fff; border: none; border-radius: 10px; padding: 0 14px; font-weight: bold; cursor: pointer; }
+    #sendBtn { background-color: #ff7b00; color: #fff; border: none; border-radius: 10px; padding: 11px 14px; font-weight: bold; cursor: pointer; }
     .modal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 50; justify-content: center; align-items: center; padding: 20px; }
     .modal.active { display: flex; }
     .modal-content { background: #1c202d; width: 100%; max-width: 360px; padding: 20px; border-radius: 12px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #303647; max-height: 80vh; overflow-y: auto; }
@@ -47,7 +49,9 @@
     </div>
     <div class="chat-box" id="chatBox"></div>
     <form class="input-box" id="chatForm">
-      <input type="text" id="msgInput" placeholder="Mesaj yaz... 🔥" autocomplete="off">
+      <input type="file" id="imgInput" accept="image/*" style="display: none;">
+      <button type="button" id="imgBtn" title="Fotoğraf Ekle">📷</button>
+      <input type="text" id="msgInput" placeholder="Mesaj yaz veya fotoğraf ekle... 🔥" autocomplete="off">
       <button type="submit" id="sendBtn">Gönder</button>
     </form>
 
@@ -86,13 +90,15 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "atesgpt_msgs_v12";
-    const HISTORY_KEY = "atesgpt_history_v12";
-    const BAD_KEY = "atesgpt_bad_v6";
+    const STORAGE_KEY = "atesgpt_msgs_v13";
+    const HISTORY_KEY = "atesgpt_history_v13";
+    const BAD_KEY = "atesgpt_bad_v7";
 
     const chatBox = document.getElementById("chatBox");
     const chatForm = document.getElementById("chatForm");
     const msgInput = document.getElementById("msgInput");
+    const imgBtn = document.getElementById("imgBtn");
+    const imgInput = document.getElementById("imgInput");
     const clearBtn = document.getElementById("clearBtn");
     const adminBtn = document.getElementById("adminBtn");
     const alertBanner = document.getElementById("alertBanner");
@@ -127,7 +133,7 @@
     } catch(e) {}
 
     let messages = [
-      { sender: "bot", text: "🔥 Ben AteşGPT! Sormak istediğin bir şey var mı? 🔥" }
+      { sender: "bot", text: "🔥 Ben AteşGPT! Sormak istediğin bir şey var mı? Artık fotoğraf da ekleyebilirsin! 🔥" }
     ];
 
     try {
@@ -143,7 +149,16 @@
       messages.forEach(m => {
         const div = document.createElement("div");
         div.className = `msg ${m.sender === "user" ? "user-msg" : "bot-msg"}`;
-        div.textContent = m.text;
+        if (m.text) {
+          const span = document.createElement("span");
+          span.textContent = m.text;
+          div.appendChild(span);
+        }
+        if (m.img) {
+          const image = document.createElement("img");
+          image.src = m.img;
+          div.appendChild(image);
+        }
         chatBox.appendChild(div);
       });
       chatBox.scrollTop = chatBox.scrollHeight;
@@ -158,10 +173,12 @@
     function saveCurrentToHistory() {
       if (messages.length > 1) {
         const firstUserMsg = messages.find(m => m.sender === "user");
-        const title = firstUserMsg ? firstUserMsg.text.substring(0, 30) + "..." : "Sohbet";
+        const title = firstUserMsg && firstUserMsg.text ? firstUserMsg.text.substring(0, 30) + "..." : "📷 Fotoğraflı Sohbet";
         chatHistory.unshift({ title, msgs: [...messages], date: new Date().toLocaleTimeString() });
-        if (chatHistory.length > 10) chatHistory.pop(); // Son 10 sohbeti sakla
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory));
+        if (chatHistory.length > 10) chatHistory.pop();
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory));
+        } catch(e) {}
       }
     }
 
@@ -214,6 +231,41 @@
 
       return `🔥 "${txt}" konusunu inceledim! Sormak istediğin başka bir şey var mı? 🔥`;
     }
+
+    // Fotoğraf Ekleme İşlemi
+    imgBtn.addEventListener("click", () => {
+      imgInput.click();
+    });
+
+    imgInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const base64Img = event.target.result;
+        const caption = msgInput.value.trim();
+
+        if (caption && checkBad(caption)) {
+          showAlert();
+          imgInput.value = "";
+          return;
+        }
+
+        messages.push({ sender: "user", text: caption || "📷 Bir fotoğraf gönderildi", img: base64Img });
+        msgInput.value = "";
+        imgInput.value = "";
+        save();
+        render();
+
+        setTimeout(() => {
+          messages.push({ sender: "bot", text: "🔥 Harika bir fotoğraf! Görselini başarıyla aldım ve inceledim. Bu fotoğrafla ilgili sormak istediğin bir şey var mı? 🔥" });
+          save();
+          render();
+        }, 400);
+      };
+      reader.readAsDataURL(file);
+    });
 
     chatForm.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -320,7 +372,7 @@
 
     clearBtn.addEventListener("click", () => {
       saveCurrentToHistory();
-      messages = [{ sender: "bot", text: "🔥 Ben AteşGPT! Sormak istediğin bir şey var mı? 🔥" }];
+      messages = [{ sender: "bot", text: "🔥 Ben AteşGPT! Sormak istediğin bir şey var mı? Artık fotoğraf da ekleyebilirsin! 🔥" }];
       save();
       render();
     });
