@@ -39,46 +39,47 @@
       display: none;
       background-color: #ff3333;
       color: #ffffff;
-      padding: 10px;
+      padding: 8px;
       text-align: center;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: bold;
-      animation: fadeIn 0.3s ease;
     }
 
     .header {
       background-color: #ff7b00;
       color: #ffffff;
-      padding: 14px 16px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 4px;
     }
 
     .header h1 {
-      font-size: 18px;
+      font-size: 16px;
       font-weight: bold;
+      white-space: nowrap;
     }
 
     .header-actions {
       display: flex;
-      gap: 5px;
+      gap: 3px;
     }
 
     .header-btn {
-      background-color: rgba(0, 0, 0, 0.22);
+      background-color: rgba(0, 0, 0, 0.25);
       color: #ffffff;
       border: none;
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 11px;
+      border-radius: 6px;
+      padding: 5px 6px;
+      font-size: 10px;
       font-weight: bold;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .header-btn:hover {
-      background-color: rgba(0, 0, 0, 0.35);
+      background-color: rgba(0, 0, 0, 0.4);
     }
 
     .chat-area {
@@ -302,392 +303,5 @@
       padding: 8px;
       border-radius: 6px;
       font-size: 12px;
-      color: #ff9999;
-    }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <!-- Kırmızı Uyarı Alanı -->
-    <div id="alertBanner">Bu kelime yasaklandı, yazamazsınız! 🔥</div>
-
-    <div class="header">
-      <h1>🔥 AteşGPT 🔥</h1>
-      <div class="header-actions">
-        <button class="header-btn" id="adminBtn" type="button">🔒 Admin</button>
-        <button class="header-btn" id="historyBtn" type="button">🔥 Geçmiş</button>
-        <button class="header-btn" id="clearBtn" type="button">🔥 Temizle</button>
-      </div>
-    </div>
-
-    <div class="chat-area" id="chatArea"></div>
-
-    <div class="preview-bar" id="previewBar">
-      <div class="preview-left">
-        <img id="previewImg" alt="Seçilen görsel" />
-        <span id="previewName">Görsel seçildi 🔥</span>
-      </div>
-      <button class="remove-img-btn" id="removeImgBtn" type="button">Kaldır</button>
-    </div>
-
-    <form class="input-area" id="chatForm">
-      <button class="img-btn" id="imgBtn" type="button" title="Görsel ekle">📷🔥</button>
-      <input type="file" id="fileInput" accept="image/*" />
-      <input
-        type="text"
-        id="messageInput"
-        placeholder="Mesaj, bilgi veya işlem yaz... 🔥"
-        autocomplete="off"
-      />
-      <button id="sendBtn" type="submit">🔥 Gönder</button>
-    </form>
-
-    <!-- Admin Giriş ve Panel Modalı -->
-    <div class="modal-overlay" id="adminModal">
-      <div class="modal-content" id="loginBox">
-        <h2>🔒 Admin Girişi</h2>
-        <p style="font-size: 12px; color: #a0a6b8;">Lütfen yönetici bilgilerinizi girin.</p>
-        <input type="text" id="adminUser" class="modal-input" placeholder="Kullanıcı Adı" autocomplete="off" />
-        <input type="password" id="adminPass" class="modal-input" placeholder="Şifre" />
-        <div class="modal-btns">
-          <button class="modal-btn btn-secondary" id="loginCancelBtn" type="button">İptal</button>
-          <button class="modal-btn btn-primary" id="loginSubmitBtn" type="button">Giriş Yap</button>
-        </div>
-      </div>
-
-      <div class="modal-content" id="panelBox" style="display: none;">
-        <h2>⚙️ Admin Paneli</h2>
-        <p style="font-size: 12px; color: #a0a6b8;">Yasaklanacak kelimeyi ekleyin:</p>
-        <input type="text" id="newBadWord" class="modal-input" placeholder="Örn: yasaklikelime" autocomplete="off" />
-        <button class="modal-btn btn-primary" id="addWordBtn" type="button">Kelimeyi Yasakla</button>
-        
-        <p style="font-size: 12px; color: #a0a6b8; margin-top: 4px;">Yasaklı Kelimeler Listesi:</p>
-        <div class="bad-words-list" id="badWordsList">Henüz yasaklı kelime yok.</div>
-        
-        <div class="modal-btns">
-          <button class="modal-btn btn-secondary" id="panelCloseBtn" type="button">Kapat / Çıkış</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_KEY = "atesgpt_sohbet_gecmisi_v3";
-    const BAD_WORDS_KEY = "atesgpt_yasakli_kelimeler_v1";
-
-    const chatArea = document.getElementById("chatArea");
-    const chatForm = document.getElementById("chatForm");
-    const messageInput = document.getElementById("messageInput");
-    const clearBtn = document.getElementById("clearBtn");
-    const historyBtn = document.getElementById("historyBtn");
-    const adminBtn = document.getElementById("adminBtn");
-    const imgBtn = document.getElementById("imgBtn");
-    const fileInput = document.getElementById("fileInput");
-    const previewBar = document.getElementById("previewBar");
-    const previewImg = document.getElementById("previewImg");
-    const previewName = document.getElementById("previewName");
-    const removeImgBtn = document.getElementById("removeImgBtn");
-    const alertBanner = document.getElementById("alertBanner");
-
-    const adminModal = document.getElementById("adminModal");
-    const loginBox = document.getElementById("loginBox");
-    const panelBox = document.getElementById("panelBox");
-    const adminUser = document.getElementById("adminUser");
-    const adminPass = document.getElementById("adminPass");
-    const loginSubmitBtn = document.getElementById("loginSubmitBtn");
-    const loginCancelBtn = document.getElementById("loginCancelBtn");
-    const newBadWord = document.getElementById("newBadWord");
-    const addWordBtn = document.getElementById("addWordBtn");
-    const badWordsList = document.getElementById("badWordsList");
-    const panelCloseBtn = document.getElementById("panelCloseBtn");
-
-    let selectedImageData = null;
-    let selectedImageName = "";
-    let fallbackIndex = 0;
-
-    let badWords = loadBadWords();
-
-    function loadBadWords() {
-      try {
-        const saved = localStorage.getItem(BAD_WORDS_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch (e) {}
-      return [];
-    }
-
-    function saveBadWords() {
-      try {
-        localStorage.setItem(BAD_WORDS_KEY, JSON.stringify(badWords));
-      } catch (e) {}
-    }
-
-    const defaultMessages = [
-      {
-        sender: "bot",
-        text: "🔥 Selam! Ben AteşGPT 🔥 Bilim, uzay, teknoloji, Tübitak, akran zorbalığı, Bil Koleji öğretmenleri veya 'seni yapan kim' hakkında sorular sorabilirsin 🔥",
-        image: null
-      }
-    ];
-
-    let messages = loadMessages();
-
-    function loadMessages() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed;
-          }
-        }
-      } catch (err) {}
-      return [...defaultMessages];
-    }
-
-    function saveMessages() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
-      } catch (err) {}
-    }
-
-    function renderMessages() {
-      chatArea.innerHTML = "";
-      messages.forEach((msg) => {
-        const bubble = document.createElement("div");
-        bubble.className = `message ${msg.sender === "user" ? "user-message" : "bot-message"}`;
-
-        if (msg.text) {
-          const textNode = document.createElement("span");
-          textNode.textContent = msg.text;
-          bubble.appendChild(textNode);
-        }
-
-        if (msg.image) {
-          const imgEl = document.createElement("img");
-          imgEl.src = msg.image;
-          imgEl.alt = "Gönderilen görsel";
-          bubble.appendChild(imgEl);
-        }
-
-        chatArea.appendChild(bubble);
-      });
-      chatArea.scrollTop = chatArea.scrollHeight;
-    }
-
-    function addMessage(sender, text, image = null) {
-      messages.push({ sender, text, image });
-      saveMessages();
-      renderMessages();
-    }
-
-    function showAlert() {
-      alertBanner.style.display = "block";
-      setTimeout(() => {
-        alertBanner.style.display = "none";
-      }, 3500);
-    }
-
-    function checkBadWords(text) {
-      const lowerText = text.toLowerCase();
-      for (let word of badWords) {
-        if (lowerText.includes(word.toLowerCase())) {
-          return true;
-        }
-      }
-      return false;
-    }
-
-    function tryCalculate(inputText) {
-      const cleaned = inputText.replace(/\s+/g, "");
-      if (!/^[0-9+\-*/().]+$/.test(cleaned)) return null;
-      try {
-        const result = Function(`"use strict"; return (${cleaned});`)();
-        if (typeof result === "number" && Number.isFinite(result)) {
-          return `${inputText} = ${result} 🔥`;
-        }
-      } catch (e) {}
-      return null;
-    }
-
-    function formatHistorySummary() {
-      const userCount = messages.filter((m) => m.sender === "user").length;
-      const botCount = messages.filter((m) => m.sender === "bot").length;
-      const recentUserTexts = messages
-        .filter((m) => m.sender === "user" && m.text)
-        .slice(-5)
-        .map((m, i) => `${i + 1}. ${m.text}`);
-
-      let summary = `🔥 Sohbet Geçmişi Özeti 🔥\n• Toplam mesaj: ${messages.length} (Sen: ${userCount}, AteşGPT: ${botCount})`;
-      if (recentUserTexts.length > 0) {
-        summary += `\n• Son yazdıkların:\n${recentUserTexts.join("\n")}`;
-      }
-      return summary;
-    }
-
-    function yanitUret(userText, hasImage) {
-      const clean = userText.trim();
-      const lower = clean.toLowerCase();
-
-      if (
-        lower.includes("seni yapan kim") ||
-        lower.includes("seni kim yaptı") ||
-        lower.includes("kim yaptı") ||
-        lower.includes("yapımcın kim")
-      ) {
-        return "🔥 Cihangir Güleryüz ve Ali Niyazi yaptı 🔥";
-      }
-
-      if (
-        lower.includes("bil koleji") ||
-        lower.includes("öğretmen") ||
-        lower.includes("ogretmen") ||
-        lower.includes("dilara") ||
-        lower.includes("burhan") ||
-        lower.includes("damla") ||
-        lower.includes("mehmet") ||
-        lower.includes("ceyda") ||
-        lower.includes("ataberk")
-      ) {
-        return (
-          "🔥 Bil Koleji Öğretmenleri Kadrosu 🔥\n" +
-          "• Dilara Gamze Dokurlar\n" +
-          "• Burhan Gökoğuz\n" +
-          "• Damla Medebber\n" +
-          "• Mehmet\n" +
-          "• Ceyda\n" +
-          "• Ataberk Buharalı\n\n" +
-          "Tüm öğretmenlerimize selamlar ve sevgiler! 🔥"
-        );
-      }
-
-      if (lower.includes("akran zorbalığı") || lower.includes("zorbalık")) {
-        return (
-          "🔥 Akran Zorbalığı Nedir? 🔥\n" +
-          "Akran zorbalığı; yaşıtlar arasında kasıtlı, sürekli ve güç dengesizliğine dayalı olarak yapılan " +
-          "fiziksel, sözlü, sosyal veya siber rahatsız edici davranışlardır.\n\n" +
-          "• Fiziksel: İtme, vurma, eşyaya zarar verme\n" +
-          "• Sözlü: Lakap takma, alay etme, tehdit\n" +
-          "• Sosyal / Siber: Dışlama, dedikodu, mesaj veya sosyal medyadan rahatsız etme\n\n" +
-          "Böyle bir durumla karşılaşırsan yalnız değilsin; ailene, öğretmenine veya okul rehberlik servisine mutlaka anlatmalısın 🔥"
-        );
-      }
-
-      if (lower === "geçmiş" || lower.includes("geçmişi göster") || lower.includes("gecmis")) {
-        return formatHistorySummary();
-      }
-
-      if (lower.includes("selam") || lower.includes("merhaba")) {
-        return "🔥 Selam! Ateş gibi hazırım, bugün sana bilgi vermek veya yardımcı olmak için buradayım! 🔥";
-      }
-
-      if (lower.includes("tübitak") || lower.includes("tubitak")) {
-        return "🔥 TÜBİTAK projelerinde araştırma sorusu, yöntem, bulgular ve toplumsal fayda çok önemlidir. Bilimsel projelerinde her zaman yanındayım! 🔥";
-      }
-
-      if (lower.includes("bilmece")) {
-        return "🔥 Bilmece: Kat kat açılır, içi bilgiyle saçılır, okuyana ışık olur. Nedir? (Kitap!) Başka bilmece ister misin? 🔥";
-      }
-
-      if (lower.includes("uzay") || lower.includes("gezegen") || lower.includes("güneş")) {
-        return "🔥 Uzay ve Astronomi: Güneş sistemimizde 8 gezegen vardır (Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs, Neptün). Evren ise milyarlarca galaksiden oluşur! 🔥";
-      }
-
-      if (lower.includes("yapay zeka") || lower.includes("teknoloji")) {
-        return "🔥 Yapay Zeka: Bilgisayarların insan gibi düşünmesi, öğrenmesi ve problem çözmesi sağlayan teknolojidir. Tıpkı şu an seninle geliştirdiğimiz AteşGPT gibi! 🔥";
-      }
-
-      const calcResult = tryCalculate(clean);
-      if (calcResult) {
-        return `🔥 İşlem sonucu: ${calcResult}`;
-      }
-
-      if (hasImage && !lower) {
-        return "🔥 Görselini aldım! Bu harika görselle ilgili ne sormak veya ne yapmamı istersin? 🔥";
-      }
-
-      if (hasImage && lower) {
-        return `🔥 Görselini ve "${clean}" notunu aldım! Harika bir paylaşım 🔥`;
-      }
-
-      const templates = [
-        `🔥 "${clean}" konusunu kaydettim! Bilim, teknoloji, uzay veya Bil Koleji hakkında başka ne öğrenmek istersin? 🔥`,
-        `🔥 Anladım, "${clean}" dedin. Bu konuda derinlemesine bir araştırma yapabiliriz veya başka bir şey sorabilirsin 🔥`,
-        `🔥 "${clean}" notunu aldım! 'bil koleji öğretmenleri', 'akran zorbalığı', 'uzay' veya 'tübitak' gibi konuları da sorabilirsin 🔥`
-      ];
-
-      const chosen = templates[fallbackIndex % templates.length];
-      fallbackIndex += 1;
-      return chosen;
-    }
-
-    adminBtn.addEventListener("click", () => {
-      adminUser.value = "";
-      adminPass.value = "";
-      loginBox.style.display = "flex";
-      panelBox.style.display = "none";
-      adminModal.classList.add("active");
-    });
-
-    loginCancelBtn.addEventListener("click", () => {
-      adminModal.classList.remove("active");
-    });
-
-    loginSubmitBtn.addEventListener("click", () => {
-      const u = adminUser.value.trim();
-      const p = adminPass.value.trim();
-
-      if (u === "cihangirguleryuz45" && p === "cihangir.1453.1403") {
-        loginBox.style.display = "none";
-        panelBox.style.display = "flex";
-        updateBadWordsUI();
-      } else {
-        alert("Kullanıcı adı veya şifre hatalı! 🔥");
-      }
-    });
-
-    panelCloseBtn.addEventListener("click", () => {
-      adminModal.classList.remove("active");
-    });
-
-    function updateBadWordsUI() {
-      if (badWords.length === 0) {
-        badWordsList.textContent = "Henüz yasaklı kelime yok.";
-      } else {
-        badWordsList.innerHTML = badWords.map((w, idx) => `• ${w} <span style="cursor:pointer; color:#ff4444; float:right;" onclick="removeWord(${idx})">[Sil]</span>`).join("<br>");
-      }
-    }
-
-    window.removeWord = function(index) {
-      badWords.splice(index, 1);
-      saveBadWords();
-      updateBadWordsUI();
-    };
-
-    addWordBtn.addEventListener("click", () => {
-      const word = newBadWord.value.trim();
-      if (word && !badWords.includes(word)) {
-        badWords.push(word);
-        saveBadWords();
-        newBadWord.value = "";
-        updateBadWordsUI();
-      }
-    });
-
-    imgBtn.addEventListener("click", () => {
-      fileInput.click();
-    });
-
-    fileInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-
-      if (!file.type.startsWith("image/")) {
-        addMessage("bot", "Lütfen geçerli bir görsel dosyası seç 🔥");
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload =
+      color: #
+      
