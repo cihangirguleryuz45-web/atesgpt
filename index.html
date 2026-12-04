@@ -21,13 +21,15 @@
     #sendBtn { background-color: #ff7b00; color: #fff; border: none; border-radius: 10px; padding: 0 14px; font-weight: bold; cursor: pointer; }
     .modal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 50; justify-content: center; align-items: center; padding: 20px; }
     .modal.active { display: flex; }
-    .modal-content { background: #1c202d; width: 100%; max-width: 360px; padding: 20px; border-radius: 12px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #303647; }
+    .modal-content { background: #1c202d; width: 100%; max-width: 360px; padding: 20px; border-radius: 12px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #303647; max-height: 80vh; overflow-y: auto; }
     .modal-content h2 { color: #ff7b00; font-size: 18px; }
     .m-input { background: #14161f; color: #fff; border: 1px solid #303647; border-radius: 8px; padding: 10px; font-size: 14px; outline: none; }
     .m-btns { display: flex; gap: 8px; }
     .m-btn { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; color: #fff; }
     .btn-p { background: #ff7b00; }
     .btn-s { background: #373d52; }
+    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; background: #14161f; padding: 8px; border-radius: 6px; font-size: 12px; }
+    .history-item { background: #222632; padding: 8px; border-radius: 6px; border-left: 3px solid #ff7b00; cursor: pointer; }
     .word-list { max-height: 100px; overflow-y: auto; background: #14161f; padding: 8px; border-radius: 6px; font-size: 12px; color: #ff9999; }
     #alertBanner { display: none; background: #ff3333; color: #fff; text-align: center; padding: 6px; font-size: 12px; font-weight: bold; }
   </style>
@@ -38,16 +40,29 @@
     <div class="header">
       <h1>🔥 AteşGPT</h1>
       <div class="header-btns">
+        <button class="h-btn" id="historyBtn">📜 Geçmiş</button>
         <button class="h-btn" id="adminBtn">🔒 Admin</button>
-        <button class="h-btn" id="clearBtn">🗑️ Temizle</button>
+        <button class="h-btn" id="clearBtn">🗑️ Yeni</button>
       </div>
     </div>
     <div class="chat-box" id="chatBox"></div>
     <form class="input-box" id="chatForm">
-      <input type="text" id="msgInput" placeholder="Soru sor veya işlem yap... 🔥" autocomplete="off">
+      <input type="text" id="msgInput" placeholder="Mesaj yaz... 🔥" autocomplete="off">
       <button type="submit" id="sendBtn">Gönder</button>
     </form>
 
+    <!-- Geçmiş Modalı -->
+    <div class="modal" id="historyModal">
+      <div class="modal-content">
+        <h2>📜 Sohbet Geçmişi</h2>
+        <div class="history-list" id="historyList">Henüz kayıtlı geçmiş yok.</div>
+        <div class="m-btns">
+          <button type="button" class="m-btn btn-s" id="historyClose">Kapat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Modalı -->
     <div class="modal" id="adminModal">
       <div class="modal-content" id="loginBox">
         <h2>🔒 Admin Girişi</h2>
@@ -71,8 +86,9 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "atesgpt_msgs_v10";
-    const BAD_KEY = "atesgpt_bad_v4";
+    const STORAGE_KEY = "atesgpt_msgs_v12";
+    const HISTORY_KEY = "atesgpt_history_v12";
+    const BAD_KEY = "atesgpt_bad_v6";
 
     const chatBox = document.getElementById("chatBox");
     const chatForm = document.getElementById("chatForm");
@@ -80,6 +96,11 @@
     const clearBtn = document.getElementById("clearBtn");
     const adminBtn = document.getElementById("adminBtn");
     const alertBanner = document.getElementById("alertBanner");
+
+    const historyBtn = document.getElementById("historyBtn");
+    const historyModal = document.getElementById("historyModal");
+    const historyList = document.getElementById("historyList");
+    const historyClose = document.getElementById("historyClose");
 
     const adminModal = document.getElementById("adminModal");
     const loginBox = document.getElementById("loginBox");
@@ -99,8 +120,14 @@
       if (savedWords) badWords = JSON.parse(savedWords);
     } catch(e) {}
 
+    let chatHistory = [];
+    try {
+      const savedHist = localStorage.getItem(HISTORY_KEY);
+      if (savedHist) chatHistory = JSON.parse(savedHist);
+    } catch(e) {}
+
     let messages = [
-      { sender: "bot", text: "🔥 Selam! Ben AteşGPT v10 🔥 Artık matematik işlemlerini çözebilir, akran zorbalığı gibi konularda bilgi verebilir ve her soruyu yanıtlayabilirim!" }
+      { sender: "bot", text: "🔥 Ben AteşGPT! Sormak istediğin bir şey var mı? 🔥" }
     ];
 
     try {
@@ -128,6 +155,16 @@
       } catch(e) {}
     }
 
+    function saveCurrentToHistory() {
+      if (messages.length > 1) {
+        const firstUserMsg = messages.find(m => m.sender === "user");
+        const title = firstUserMsg ? firstUserMsg.text.substring(0, 30) + "..." : "Sohbet";
+        chatHistory.unshift({ title, msgs: [...messages], date: new Date().toLocaleTimeString() });
+        if (chatHistory.length > 10) chatHistory.pop(); // Son 10 sohbeti sakla
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory));
+      }
+    }
+
     function showAlert() {
       alertBanner.style.display = "block";
       setTimeout(() => { alertBanner.style.display = "none"; }, 3000);
@@ -141,52 +178,41 @@
       return false;
     }
 
-    // Gelişmiş Matematik ve Bilgi Bankası Algoritması
     function getReply(txt) {
       const lower = txt.toLowerCase();
 
-      // 1. Matematik İşlemleri Çözücü (Örn: 5+5, 10*2, 50/5 vb.)
-      // Kullanıcı doğrudan işlem girdiyse veya matematik sorduysa hesaplar
+      if (lower.includes("selam") || lower.includes("merhaba") || lower.includes("adın ne") || lower.includes("ismin ne") || lower.includes("kimsin")) {
+        return "🔥 Ben AteşGPT, sormak istediğin bir şey var mı? 🔥";
+      }
+
       try {
-        // Sadece rakamlar, boşluklar ve temel matematik karakterleri (+, -, *, /, (, )) içeren ifadeleri güvenle hesapla
         const cleanedMath = txt.replace(/[^0-9+\-*/().]/g, '');
         if (cleanedMath.length > 0 && /\d/.test(cleanedMath) && (txt.includes('+') || txt.includes('-') || txt.includes('*') || txt.includes('/') || txt.includes('kaç') || txt.includes('işlem'))) {
-          // Eğer metin içinde aritmetik ifade varsa
           const matchExpr = txt.match(/([0-9]+(?:\.[0-9]+)?\s*[\+\-\*\/]\s*[0-9]+(?:\.[0-9]+)?)/);
           if (matchExpr) {
             const result = Function('"use strict"; return (' + matchExpr[1] + ')')();
-            return `🔥 Matematik İşlem Sonucu 🔥\n${matchExpr[1]} = ${result} sonucunu buldum! Başka bir işlem var mı? 🔥`;
+            return `🔥 Matematik İşlem Sonucu 🔥\n${matchExpr[1]} = ${result} sonucunu buldum! 🔥`;
           }
         }
       } catch(e) {}
 
-      // 2. Akran Zorbalığı
       if (lower.includes("akran zorbalığı") || lower.includes("zorbalık")) {
-        return "🔥 Akran Zorbalığı Nedir? 🔥\nAkran zorbalığı, aynı yaştaki bireylerin birbirine kasıtlı, sürekli ve zarar verici davranışlarda bulunmasıdır (fiziksel, sözel veya dijital yollarla). Bu davranışla mücadele etmek için sessiz kalmamalı, öğretmenlerimize veya ailemize mutlaka haber vermeliyiz! 🔥";
+        return "🔥 Akran Zorbalığı Nedir? 🔥\nAkran zorbalığı, aynı yaştaki bireylerin birbirine kasıtlı ve sürekli zarar vermesidir. Sessiz kalmamalı, öğretmenlerimize veya ailemize bildirmeliyiz! 🔥";
       }
 
-      // 3. Bil Koleji ve Öğretmenler
       if (lower.includes("öğretmen") || lower.includes("bil koleji") || lower.includes("dilara") || lower.includes("burhan") || lower.includes("damla") || lower.includes("mehmet") || lower.includes("ceyda") || lower.includes("ataberk")) {
-        return "🔥 Bil Koleji Öğretmenleri Kadrosu 🔥\n• Dilara Gamze Dokurlar\n• Burhan Gökoğuz\n• Damla Medebber\n• Mehmet\n• Ceyda\n• Ataberk Buharalı\nTüm değerli öğretmenlerimize selamlar ve sevgiler! 🔥";
+        return "🔥 Bil Koleji Öğretmenleri Kadrosu 🔥\n• Dilara Gamze Dokurlar\n• Burhan Gökoğuz\n• Damla Medebber\n• Mehmet\n• Ceyda\n• Ataberk Buharalı\nTüm öğretmenlerimize sevgiler! 🔥";
       }
 
-      // 4. Proje Geliştiricileri
-      if (lower.includes("kim yaptı") || lower.includes("seni yapan") || lower.includes("geliştirici") || lower.includes("yaratıcın")) {
-        return "🔥 Beni Cihangir Güleryüz ve Ali Niyazi geliştirdi! En güçlü yapay zeka projelerinden biriyiz. 🔥";
+      if (lower.includes("kim yaptı") || lower.includes("seni yapan") || lower.includes("geliştirici")) {
+        return "🔥 Beni Cihangir Güleryüz ve Ali Niyazi geliştirdi! 🔥";
       }
 
-      // 5. Bilim ve Uzay
-      if (lower.includes("uzay") || lower.includes("gezegen") || lower.includes("yıldız") || lower.includes("galaksi") || lower.includes("mars")) {
-        return "🔥 Uzay bilimi, evrenin sonsuz sırlarını barındırır. Güneş sistemimizde Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs ve Neptün olmak üzere 8 gezegen bulunur! 🔥";
+      if (lower.includes("uzay") || lower.includes("gezegen") || lower.includes("yıldız") || lower.includes("mars")) {
+        return "🔥 Uzay bilimi, evrenin sırlarını barındırır. Güneş sistemimizde 8 gezegen bulunur! 🔥";
       }
 
-      // 6. Teknoloji ve Yapay Zeka
-      if (lower.includes("yapay zeka") || lower.includes("ai") || lower.includes("teknoloji")) {
-        return "🔥 Yapay zeka, bilgisayarların insan gibi düşünmesi ve problem çözmesi sağlayan modern bir teknolojidir. AteşGPT de bu teknolojinin bir ürünüdür! 🔥";
-      }
-
-      // 7. Genel Akıllı Yanıt Üretici
-      return `🔥 "${txt}" konusunu analiz ettim!\n\nMerak etmek ve soru sormak öğrenmenin en harika yoludur. Matematik, fen bilimleri, teknoloji veya günlük hayatla ilgili başka ne öğrenmek istersin? 🔥`;
+      return `🔥 "${txt}" konusunu inceledim! Sormak istediğin başka bir şey var mı? 🔥`;
     }
 
     chatForm.addEventListener("submit", (e) => {
@@ -212,6 +238,36 @@
       }, 300);
     });
 
+    // Geçmiş Butonu ve Modalı
+    historyBtn.addEventListener("click", () => {
+      updateHistoryList();
+      historyModal.classList.add("active");
+    });
+
+    historyClose.addEventListener("click", () => {
+      historyModal.classList.remove("active");
+    });
+
+    function updateHistoryList() {
+      if (chatHistory.length === 0) {
+        historyList.textContent = "Henüz kayıtlı geçmiş yok.";
+      } else {
+        historyList.innerHTML = chatHistory.map((h, i) => `
+          <div class="history-item" onclick="loadHistoryItem(${i})">
+            <strong>${h.title}</strong><br><small style="color:#aaa;">${h.date}</small>
+          </div>
+        `).join("");
+      }
+    }
+
+    window.loadHistoryItem = function(i) {
+      messages = chatHistory[i].msgs;
+      save();
+      render();
+      historyModal.classList.remove("active");
+    };
+
+    // Admin Paneli
     adminBtn.addEventListener("click", () => {
       adminUser.value = "";
       adminPass.value = "";
@@ -263,7 +319,8 @@
     });
 
     clearBtn.addEventListener("click", () => {
-      messages = [{ sender: "bot", text: "🔥 Sohbet temizlendi! Yeni bir başlangıç yapalım. 🔥" }];
+      saveCurrentToHistory();
+      messages = [{ sender: "bot", text: "🔥 Ben AteşGPT! Sormak istediğin bir şey var mı? 🔥" }];
       save();
       render();
     });
