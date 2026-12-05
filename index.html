@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🔥 AteşGPT - Akıllı Asistan & Ansiklopedi v16</title>
+  <title>🔥 AteşGPT - v17</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
     body { background-color: #11131a; color: #f3f4f6; min-height: 100vh; display: flex; justify-content: center; padding: 12px; }
     .app { width: 100%; max-width: 480px; height: calc(100vh - 24px); background-color: #181b24; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-    .header { background-color: #ff7b00; color: #fff; padding: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .header { background-color: #ff7b00; color: #fff; padding: 12px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
     .header h1 { font-size: 16px; font-weight: bold; }
     .header-btns { display: flex; gap: 4px; }
     .h-btn { background: rgba(0,0,0,0.25); color: #fff; border: none; padding: 6px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; }
@@ -17,7 +17,7 @@
     .bot-msg { align-self: flex-start; background-color: #262a36; color: #f3f4f6; border-bottom-left-radius: 4px; }
     .user-msg { align-self: flex-end; background-color: #ff7b00; color: #fff; border-bottom-right-radius: 4px; }
     .msg img { max-width: 100%; border-radius: 8px; margin-top: 6px; display: block; }
-    .input-box { padding: 10px; background-color: #14161f; display: flex; gap: 6px; border-top: 1px solid #242836; align-items: center; }
+    .input-box { padding: 10px; background-color: #14161f; display: flex; gap: 6px; border-top: 1px solid #242836; align-items: center; flex-shrink: 0; }
     #imgBtn { background-color: #2c3140; color: #fff; border: 1px solid #303647; border-radius: 10px; padding: 10px 12px; font-size: 16px; cursor: pointer; }
     #msgInput { flex: 1; background-color: #222632; color: #fff; border: 1px solid #303647; border-radius: 10px; padding: 11px; font-size: 14px; outline: none; }
     #sendBtn { background-color: #ff7b00; color: #fff; border: none; border-radius: 10px; padding: 11px 14px; font-weight: bold; cursor: pointer; }
@@ -33,14 +33,14 @@
     .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; background: #14161f; padding: 8px; border-radius: 6px; font-size: 12px; }
     .history-item { background: #222632; padding: 8px; border-radius: 6px; border-left: 3px solid #ff7b00; cursor: pointer; }
     .word-list { max-height: 100px; overflow-y: auto; background: #14161f; padding: 8px; border-radius: 6px; font-size: 12px; color: #ff9999; }
-    #alertBanner { display: none; background: #ff3333; color: #fff; text-align: center; padding: 6px; font-size: 12px; font-weight: bold; }
+    #alertBanner { display: none; background: #ff3333; color: #fff; text-align: center; padding: 6px; font-size: 12px; font-weight: bold; flex-shrink: 0; }
   </style>
 </head>
 <body>
   <div class="app">
     <div id="alertBanner">Bu kelime yasaklandı, yazamazsınız! 🔥</div>
     <div class="header">
-      <h1>🔥 AteşGPT v16</h1>
+      <h1>🔥 AteşGPT v17</h1>
       <div class="header-btns">
         <button class="h-btn" id="historyBtn">📜 Geçmiş</button>
         <button class="h-btn" id="adminBtn">🔒 Admin</button>
@@ -90,8 +90,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "atesgpt_msgs_v16";
-    const HISTORY_KEY = "atesgpt_history_v16";
+    const STORAGE_KEY = "atesgpt_msgs_v17";
+    const HISTORY_KEY = "atesgpt_history_v17";
     const BAD_KEY = "atesgpt_bad_v9";
 
     const chatBox = document.getElementById("chatBox");
@@ -133,7 +133,7 @@
     } catch(e) {}
 
     let messages = [
-      { sender: "bot", text: "🔥 Ben AteşGPT v16! Fen, Türkçe, Sosyal, Matematik ve tüm derslerde sana yardım etmeye hazırım! 🔥" }
+      { sender: "bot", text: "🔥 Ben AteşGPT v17! Fen, Türkçe, Sosyal, Matematik ve tüm derslerde sana yardım etmeye hazırım! 🔥" }
     ];
 
     try {
@@ -195,16 +195,13 @@
       return false;
     }
 
-    // Gelişmiş Genişletilmiş Ders ve Bilgi Bankası (v16)
     function getReply(txt) {
       const lower = txt.toLowerCase();
 
-      // 1. Selamlaşma ve Tanışma
       if (lower.includes("selam") || lower.includes("merhaba") || lower.includes("adın ne") || lower.includes("ismin ne") || lower.includes("kimsin")) {
-        return "🔥 Ben AteşGPT v16! Fen, Türkçe, Sosyal, Matematik ve tüm derslerde sana rehberlik etmek için buradayım! 🔥";
+        return "🔥 Ben AteşGPT v17! Fen, Türkçe, Sosyal, Matematik ve tüm derslerde sana rehberlik etmek için buradayım! 🔥";
       }
 
-      // 2. Matematik Motoru ve Formüller
       try {
         const cleanedMath = txt.replace(/[^0-9+\-*/().]/g, '');
         if (cleanedMath.length > 0 && /\d/.test(cleanedMath) && (txt.includes('+') || txt.includes('-') || txt.includes('*') || txt.includes('/') || txt.includes('kaç') || txt.includes('işlem'))) {
@@ -223,7 +220,6 @@
         return "🔥 Matematik - Kesirler 🔥\nKesirlerde toplama ve çıkarma yapılırken paydalar eşitlenir. Çarpmada paylar kendi arasında, paydalar kendi arasında çarpılır! 🔥";
       }
 
-      // 3. Fen Bilimleri (Hücre, Kuvvet, Atom, Uzay vb.)
       if (lower.includes("hücre") || lower.includes("mitokondri") || lower.includes("çekirdek")) {
         return "🔥 Fen Bilimleri - Hücre Bilgisi 🔥\nHücre, canlıların yapı ve işlev birimidir. Hayvan ve bitki hücresi olarak ikiye ayrılır. Mitokondri hücrenin enerji santralidir; çekirdek ise yönetim merkezidir! 🔥";
       }
@@ -231,13 +227,12 @@
         return "🔥 Fen Bilimleri - Kuvvet ve Hareket 🔥\nKuvvet, duran cismi hareket ettiren, hareketli cismi durduran veya şeklini değiştiren etkiye denir. Dinamometre ile ölçülür ve birimi Newton'dur (N). 🔥";
       }
       if (lower.includes("atom") || lower.includes("molekül") || lower.includes("element")) {
-        return "🔥 Fen Bilimleri - Madde ve Atom 🔥\nMaddenin en küçük yapı taş第二个 atomdur. Atom; proton, nötron ve elektronlardan oluşur. Proton ve nötron çekirdekte, elektronlar ise etrafında döner! 🔥";
+        return "🔥 Fen Bilimleri - Madde ve Atom 🔥\nMaddenin en küçük yapı taşı atomdur. Atom; proton, nötron ve elektronlardan oluşur. Proton ve nötron çekirdekte, elektronlar ise etrafında döner! 🔥";
       }
       if (lower.includes("uzay") || lower.includes("gezegen") || lower.includes("güneş sistemi")) {
-        return "🔥 Fen Bilimleri - Uzay ve Güneş Sistemi 🔥\nGüneş sistemimizde 8 gezepet bulunur. Güneş'e en yakın gezegen Merkür, en uzak ise Neptün'dür. Dünya, üzerinde yaşam olan tek bilinen gezegendir! 🔥";
+        return "🔥 Fen Bilimleri - Uzay ve Güneş Sistemi 🔥\nGüneş sistemimizde 8 gezegen bulunur. Güneş'e en yakın gezegen Merkür, en uzak ise Neptün'dür. Dünya, üzerinde yaşam olan tek bilinen gezegendir! 🔥";
       }
 
-      // 4. Türkçe (Dil Bilgisi, Yazım Kuralları, Fiiller)
       if (lower.includes("fiil") || lower.includes("eylem") || lower.includes("isim")) {
         return "🔥 Türkçe - Fiiller (Eylemler) 🔥\nİş, oluş veya hareket bildiren ve mak/mek mastar ekini alabilen sözcüklerdir. Örnek: Koşmak, gülmek, okumak birer fiildir! 🔥";
       }
@@ -245,31 +240,27 @@
         return "🔥 Türkçe - Noktalama İşaretleri 🔥\n• Nokta (.): Cümlenin sonuna konur.\n• Virgül (,): Eş görevli kelimeleri ayırmak ve sıralı cümleleri ayırmak için kullanılır.\n• Soru İşareti (?): Soru bildiren cümlelerin sonuna konur! 🔥";
       }
       if (lower.includes("yazım kuralları") || lower.includes("de da") || lower.includes("ki yazımı")) {
-        return "🔥 Türkçe - Yazım Kuralları (De/Da ve Ki) 🔥\nCümleden çıkarıldığında anlam bozulmuyorsa bağlaç olan 'de/da' ayrı yazılır. 'Ki' bağlacı da özel durumlar hariç (soyadınız sin-bahçem gibi) genellikle ayrı yazılır! 🔥";
+        return "🔥 Türkçe - Yazım Kuralları (De/Da ve Ki) 🔥\nCümleden çıkarıldığında anlam bozulmuyorsa bağlaç olan 'de/da' ayrı yazılır. 'Ki' bağlacı da özel durumlar hariç genellikle ayrı yazılır! 🔥";
       }
 
-      // 5. Sosyal Bilgiler (Tarih, Coğrafya, Demokrasi)
       if (lower.includes("harita") || lower.includes("coğrafya") || lower.includes("iklim") || lower.includes("bölge")) {
         return "🔥 Sosyal Bilgiler - Coğrafya ve Harita 🔥\nÜlkemizde 7 coğrafi bölge vardır (Marmara, İç Anadolu, Ege, Akdeniz, Karadeniz, Doğu Anadolu, Güneydoğu Anadolu). İklim uzun süreli hava olaylarının ortalamasıdır! 🔥";
       }
       if (lower.includes("tarih") || lower.includes("osmanlı") || lower.includes("selçuklu") || lower.includes("kurtuluş savaşı")) {
-        return "🔥 Sosyal Bilgiler - Tarih Bilgisi 🔥\nTürk tarihi boyunca Asya Hun, Büyük Selçuklu, Osmanlı İmparatorluğu ve nihayetinde Türkiye Cumhuriyeti gibi büyük medeniyetler kurulmuştur. Kurtuluş Savaşı ile bağımsızlığımız kazanılmıştır! 🔥";
+        return "🔥 Sosyal Bilgiler - Tarih Bilgisi 🔥\nTürk tarihi boyunca Asya Hun, Büyük Selçuklu, Osmanlı İmparatorluğu ve Türkiye Cumhuriyeti gibi büyük medeniyetler kurulmuştur. Kurtuluş Savaşı ile bağımsızlığımız kazanılmıştır! 🔥";
       }
       if (lower.includes("demokrasi") || lower.includes("hak") || lower.includes("sorumluluk")) {
         return "🔥 Sosyal Bilgiler - Demokrasi ve Haklar 🔥\nDemokrasi, halkın kendi kendini yönettiği rejimdir. Çocuk hakları evrenseldir; her çocuk yaşama, eğitim ve oyun oynama hakkına sahiptir! 🔥";
       }
 
-      // 6. Bil Koleji ve Öğretmenler
       if (lower.includes("öğretmen") || lower.includes("bil koleji") || lower.includes("nazlıcan") || lower.includes("mehmet") || lower.includes("mustafa kaya") || lower.includes("damla")) {
         return "🔥 Bil Koleji Kadrosu 🔥\n• Nazlıcan (Ortaokul Müdürü)\n• Mehmet (Rehber Öğretmen)\n• Mustafa Kaya (Bilişim Öğretmeni)\n• Damla Medebber (Matematik Öğretmeni)\nTüm değerli öğretmenlerimize sevgiler! 🔥";
       }
 
-      // 7. Proje Geliştiricileri
       if (lower.includes("kim yaptı") || lower.includes("seni yapan") || lower.includes("geliştirici")) {
         return "🔥 Beni Cihangir Güleryüz ve Ali Niyazi geliştirdi! 🔥";
       }
 
-      // 8. Akran Zorbalığı
       if (lower.includes("akran zorbalığı") || lower.includes("zorbalık")) {
         return "🔥 Akran Zorbalığı Nedir? 🔥\nAkran zorbalığı, aynı yaştaki bireylerin birbirine kasıtlı ve sürekli zarar vermesidir. Sessiz kalmamalı, öğretmenlerimize veya ailemize bildirmeliyiz! 🔥";
       }
@@ -282,11 +273,9 @@
         return "🔥 Yazılım ve Programlama 🔥\nYazılım, bilgisayarlara ne yapacağını söyleyen komutlar bütünüdür. Python ise öğrenmesi kolay, güçlü ve popüler bir programlama dilidir! 🔥";
       }
 
-      // 9. Varsayılan Akıllı Genel Açıklama Motoru
       return `🔥 "${txt}" konusunu ders ve ansiklopedi arşivimde inceledim!\n\nBu konuyla ilgili temel bilgiler şunlardır: ${txt}, eğitim ve fen/sosyal bilimler müfredatında önemli yer tutan ana başlıklar arasındadır. Sormak istediğin farklı bir ders konusu var mı? 🔥`;
     }
 
-    // Fotoğraf Ekleme
     imgBtn.addEventListener("click", () => {
       imgInput.click();
     });
@@ -344,7 +333,6 @@
       }, 300);
     });
 
-    // Geçmiş Butonu ve Modalı
     historyBtn.addEventListener("click", () => {
       updateHistoryList();
       historyModal.classList.add("active");
@@ -373,7 +361,6 @@
       historyModal.classList.remove("active");
     };
 
-    // Admin Paneli
     adminBtn.addEventListener("click", () => {
       adminUser.value = "";
       adminPass.value = "";
@@ -389,4 +376,22 @@
     loginSubmit.addEventListener("click", () => {
       if (adminUser.value.trim() === "cihangirguleryuz45" && adminPass.value.trim() === "cihangir.1453.1403") {
         loginBox.style.display = "none";
-        panelBox.style.dis
+        panelBox.style.display = "flex";
+        updateWordList();
+      } else {
+        alert("Hatalı kullanıcı adı veya şifre!");
+      }
+    });
+
+    panelClose.addEventListener("click", () => {
+      adminModal.classList.remove("active");
+    });
+
+    function updateWordList() {
+      if (badWords.length === 0) {
+        wordList.textContent = "Henüz yasaklı kelime yok.";
+      } else {
+        wordList.innerHTML = badWords.map((w, i) => `• ${w} <span style="cursor:pointer; color:#ff4444; float:right;" onclick="removeWord(${i})">[Sil]</span>`).join("<br>");
+      }
+    }
+    
