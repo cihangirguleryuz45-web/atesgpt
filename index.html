@@ -105,7 +105,6 @@
             font-size: 1rem;
             outline: none;
         }
-        /* Modal Stilleri (Admin ve Geçmiş) */
         .modal {
             display: none;
             position: fixed;
@@ -175,7 +174,6 @@
         <button class="btn" onclick="mesajGonder()">Gönder</button>
     </div>
 
-    <!-- Admin Paneli Modalı -->
     <div id="adminModal" class="modal">
         <div class="modal-content">
             <h3>🔒 Admin Girişi</h3>
@@ -202,12 +200,11 @@
         </div>
     </div>
 
-    <!-- Geçmiş Modalı -->
     <div id="gecmisModal" class="modal">
         <div class="modal-content">
             <h3>📜 Sohbet Geçmişi</h3>
             <div id="gecmisListesi" style="max-height: 200px; overflow-y: auto; color: #cbd5e1; font-size: 0.95rem;">
-                <p>Henüz kaydedilmiş eski sohbet bulunmuyor.</p>
+                <p>Henüz kaydedilmiş eski sohbet bulunvuyor.</p>
             </div>
             <div class="modal-buttons">
                 <button class="btn" onclick="gecmisiKapat()">Kapat</button>
@@ -216,11 +213,10 @@
     </div>
 
     <script>
-        // Token ve Model Hafızası (localStorage'dan alınır veya varsayılan kullanılır)
-        let token = localStorage.getItem("atesGpt_token") || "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";
+        // Token ve URL doğrudan localStorage'dan okunur (Kodun içinde açık token YOKTUR)
+        let token = localStorage.getItem("atesGpt_token") || "";
         let modelUrl = localStorage.getItem("atesGpt_url") || "https://api-inference.huggingface.co/models/Qwen/Qwen2.5-7B-Instruct";
 
-        // Sayfa açıldığında token inputuna mevcut değeri yaz
         window.onload = function() {
             if(localStorage.getItem("atesGpt_token")) {
                 document.getElementById("tokenInput").value = localStorage.getItem("atesGpt_token");
@@ -264,6 +260,12 @@
         }
 
         async function mesajGonder() {
+            if (!token) {
+                alert("Önce Admin paneline girip Hugging Face API Token'ını kaydetmelisin!");
+                adminPaneliAc();
+                return;
+            }
+
             const inputField = document.getElementById('user-input');
             const chatContainer = document.getElementById('chat-container');
             const mesaj = inputField.value.trim();
