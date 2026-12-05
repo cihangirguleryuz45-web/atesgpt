@@ -26,39 +26,40 @@
         }
         header {
             background-color: var(--panel-bg);
-            padding: 15px 20px;
+            padding: 12px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 2px solid var(--primary-color);
         }
         .header-title {
             font-size: 1.25rem;
             font-weight: bold;
             color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
         .header-buttons {
             display: flex;
-            gap: 10px;
+            gap: 8px;
         }
         .btn {
-            background-color: var(--border-color);
+            background-color: var(--primary-color);
             color: white;
             border: none;
-            padding: 8px 12px;
+            padding: 7px 14px;
             border-radius: 6px;
             cursor: pointer;
             font-size: 0.9rem;
-            transition: background 0.2s;
+            font-weight: 600;
+            transition: opacity 0.2s;
         }
         .btn:hover {
-            background-color: #475569;
+            opacity: 0.9;
         }
-        .btn-primary {
-            background-color: var(--primary-color);
-        }
-        .btn-primary:hover {
-            background-color: #e06900;
+        .btn-secondary {
+            background-color: var(--border-color);
         }
         #chat-container {
             flex: 1;
@@ -104,7 +105,7 @@
             font-size: 1rem;
             outline: none;
         }
-        /* Modal (Admin Paneli) Stilleri */
+        /* Modal Stilleri (Admin ve Geçmiş) */
         .modal {
             display: none;
             position: fixed;
@@ -157,10 +158,11 @@
 <body>
 
     <header>
-        <div class="header-title">🔥 AteşGPT v18</div>
+        <div class="header-title">🔥 AteşGPT</div>
         <div class="header-buttons">
-            <button class="btn" onclick="gecmisiTemizle()">🧹 Temizle</button>
-            <button class="btn" onclick="adminPaneliAc()">🔒 Admin</button>
+            <button class="btn btn-secondary" onclick="gecmisiAc()">📜 Geçmiş</button>
+            <button class="btn btn-secondary" onclick="adminPaneliAc()">🔒 Admin</button>
+            <button class="btn" onclick="yeniSohbet()">🗑️ Yeni</button>
         </div>
     </header>
 
@@ -170,13 +172,13 @@
 
     <div id="input-container">
         <input type="text" id="user-input" placeholder="Mesajınızı yazın..." onkeypress="handleKeyPress(event)">
-        <button class="btn btn-primary" onclick="mesajGonder()">Gönder</button>
+        <button class="btn" onclick="mesajGonder()">Gönder</button>
     </div>
 
     <!-- Admin Paneli Modalı -->
     <div id="adminModal" class="modal">
         <div class="modal-content">
-            <h3>Admin Girişi</h3>
+            <h3>🔒 Admin Girişi</h3>
             <div class="form-group">
                 <label>Kullanıcı Adı</label>
                 <input type="text" id="kullaniciAdiInput" placeholder="Kullanıcı adınızı girin">
@@ -186,49 +188,79 @@
                 <input type="password" id="adminPassword" placeholder="Şifrenizi girin">
             </div>
             <div class="form-group">
+                <label>Hugging Face API Token</label>
+                <input type="password" id="tokenInput" placeholder="hf_...">
+            </div>
+            <div class="form-group">
                 <label>Hugging Face Model URL</label>
                 <input type="text" id="modelUrlInput" value="https://api-inference.huggingface.co/models/Qwen/Qwen2.5-7B-Instruct">
             </div>
             <div class="modal-buttons">
-                <button class="btn" onclick="adminPaneliKapat()">İptal</button>
-                <button class="btn btn-primary" onclick="adminGirisYap()">Giriş Yap</button>
+                <button class="btn btn-secondary" onclick="adminPaneliKapat()">İptal</button>
+                <button class="btn" onclick="adminGirisYap()">Giriş Yap & Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Geçmiş Modalı -->
+    <div id="gecmisModal" class="modal">
+        <div class="modal-content">
+            <h3>📜 Sohbet Geçmişi</h3>
+            <div id="gecmisListesi" style="max-height: 200px; overflow-y: auto; color: #cbd5e1; font-size: 0.95rem;">
+                <p>Henüz kaydedilmiş eski sohbet bulunmuyor.</p>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn" onclick="gecmisiKapat()">Kapat</button>
             </div>
         </div>
     </div>
 
     <script>
-        // Hugging Face API Token ve Model Adresi
-        const token = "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";
-        let modelUrl = "https://api-inference.huggingface.co/models/Qwen/Qwen2.5-7B-Instruct";
+        // Token ve Model Hafızası (localStorage'dan alınır veya varsayılan kullanılır)
+        let token = localStorage.getItem("atesGpt_token") || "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";
+        let modelUrl = localStorage.getItem("atesGpt_url") || "https://api-inference.huggingface.co/models/Qwen/Qwen2.5-7B-Instruct";
 
-        function adminPaneliAc() {
-            document.getElementById("adminModal").style.display = "flex";
-        }
+        // Sayfa açıldığında token inputuna mevcut değeri yaz
+        window.onload = function() {
+            if(localStorage.getItem("atesGpt_token")) {
+                document.getElementById("tokenInput").value = localStorage.getItem("atesGpt_token");
+            }
+            if(localStorage.getItem("atesGpt_url")) {
+                document.getElementById("modelUrlInput").value = localStorage.getItem("atesGpt_url");
+            }
+        };
 
-        function adminPaneliKapat() {
-            document.getElementById("adminModal").style.display = "none";
-        }
+        function adminPaneliAc() { document.getElementById("adminModal").style.display = "flex"; }
+        function adminPaneliKapat() { document.getElementById("adminModal").style.display = "none"; }
+        
+        function gecmisiAc() { document.getElementById("gecmisModal").style.display = "flex"; }
+        function gecmisiKapat() { document.getElementById("gecmisModal").style.display = "none"; }
 
         function adminGirisYap() {
-            const girilenKullaniciAdi = document.getElementById("kullaniciAdiInput").value.trim();
+            const girilenKullanici = document.getElementById("kullaniciAdiInput").value.trim();
             const girilenSifre = document.getElementById("adminPassword").value.trim();
+            const girilenToken = document.getElementById("tokenInput").value.trim();
             const yeniUrl = document.getElementById("modelUrlInput").value.trim();
 
-            // Belirttiğin kullanıcı adı ve şifre kontrolü
-            if (girilenKullaniciAdi === "cihangirguleryuz45" && girilenSifre === "cihangir.1453.1403") {
+            if (girilenKullanici === "cihangirguleryuz45" && girilenSifre === "cihangir.1453.1403") {
+                if (girilenToken) {
+                    token = girilenToken;
+                    localStorage.setItem("atesGpt_token", token);
+                }
                 if (yeniUrl) {
                     modelUrl = yeniUrl;
+                    localStorage.setItem("atesGpt_url", modelUrl);
                 }
-                alert("Giriş başarılı! Admin yetkileri aktif.");
+                alert("Giriş başarılı ve ayarlar kaydedildi Cihangir!");
                 adminPaneliKapat();
             } else {
                 alert("Hatalı kullanıcı adı veya şifre!");
             }
         }
 
-        function gecmisiTemizle() {
+        function yeniSohbet() {
             const chatContainer = document.getElementById('chat-container');
-            chatContainer.innerHTML = `<div class="message ai-message">🔥 Geçmiş temizlendi! Yeni bir sohbet başlatabiliriz. 🔥</div>`;
+            chatContainer.innerHTML = `<div class="message ai-message">🔥 Ben AteşGPT! Sormak istediğin bir şey var mı? 🔥</div>`;
         }
 
         async function mesajGonder() {
@@ -238,12 +270,10 @@
 
             if (!mesaj) return;
 
-            // Kullanıcı mesajını ekrana ekle
             chatContainer.innerHTML += `<div class="message user-message">${mesaj}</div>`;
             inputField.value = '';
             chatContainer.scrollTop = chatContainer.scrollHeight;
 
-            // Yükleniyor balonu ekle
             const yukleniyorId = "loading-" + Date.now();
             chatContainer.innerHTML += `<div id="${yukleniyorId}" class="message ai-message">AteşGPT düşünüyor... 🔥</div>`;
             chatContainer.scrollTop = chatContainer.scrollHeight;
@@ -271,7 +301,7 @@
                 if (data && data[0] && data[0].generated_text) {
                     aiYaniti = data[0].generated_text;
                 } else if (data.error) {
-                    aiYaniti = "Model şu an yükleniyor, lütfen 10-15 saniye sonra tekrar dene: " + data.error;
+                    aiYaniti = "Model yükleniyor veya hata oluştu: " + data.error;
                 }
 
                 chatContainer.innerHTML += `<div class="message ai-message">${aiYaniti}</div>`;
