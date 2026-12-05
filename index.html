@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AteşGPT - Akıllı Asistan v19</title>
+    <title>AteşGPT - Bil Koleji Pro Sürüm</title>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -13,7 +13,49 @@
             --primary-color: #ff7b00;
             --user-bubble: #3b82f6;
             --ai-bubble: #1e293b;
+            --danger-color: #ef4444;
         }
+
+        body.tema-beyaz {
+            --bg-color: #f8fafc;
+            --panel-bg: #e2e8f0;
+            --border-color: #cbd5e1;
+            --text-color: #0f172a;
+            --ai-bubble: #cbd5e1;
+            --user-bubble: #2563eb;
+        }
+        body.tema-siyah {
+            --bg-color: #000000;
+            --panel-bg: #111111;
+            --border-color: #333333;
+            --text-color: #ffffff;
+            --ai-bubble: #222222;
+        }
+        body.tema-mavi {
+            --bg-color: #0f2b46;
+            --panel-bg: #1a3a5f;
+            --border-color: #2a527c;
+            --text-color: #e0f2fe;
+            --ai-bubble: #1e40af;
+            --user-bubble: #0284c7;
+        }
+        body.tema-yesil {
+            --bg-color: #064e3b;
+            --panel-bg: #065f46;
+            --border-color: #059669;
+            --text-color: #ecfdf5;
+            --ai-bubble: #047857;
+            --user-bubble: #10b981;
+        }
+        body.tema-turuncu {
+            --bg-color: #431407;
+            --panel-bg: #7c2d12;
+            --border-color: #9a3412;
+            --text-color: #ffedd5;
+            --ai-bubble: #c2410c;
+            --user-bubble: #ea580c;
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--bg-color);
@@ -23,6 +65,7 @@
             display: flex;
             flex-direction: column;
             height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
         }
         header {
             background-color: var(--panel-bg);
@@ -40,24 +83,59 @@
             align-items: center;
             gap: 8px;
         }
-        .header-buttons {
-            display: flex;
-            gap: 8px;
-        }
+        .header-buttons { display: flex; gap: 8px; }
         .btn {
             background-color: var(--primary-color);
             color: white;
             border: none;
-            padding: 6px 12px;
+            padding: 8px 14px;
             border-radius: 6px;
             cursor: pointer;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             font-weight: 600;
             transition: opacity 0.2s;
         }
         .btn:hover { opacity: 0.9; }
-        .btn-secondary { background-color: var(--border-color); }
+        .btn-secondary { background-color: var(--border-color); color: var(--text-color); }
+        .btn-danger { background-color: var(--danger-color); }
         
+        #main-layout { display: flex; flex: 1; overflow: hidden; }
+        #sidebar {
+            width: 260px;
+            background-color: var(--panel-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            gap: 15px;
+        }
+        .sidebar-title {
+            font-size: 1rem;
+            font-weight: bold;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+        #history-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .history-item {
+            background-color: var(--bg-color);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .history-item:hover { border-color: var(--primary-color); }
+
+        #chat-area { flex: 1; display: flex; flex-direction: column; height: 100%; }
         #chat-container {
             flex: 1;
             overflow-y: auto;
@@ -69,28 +147,10 @@
             width: 100%;
             margin: 0 auto;
         }
-        .welcome-box {
-            text-align: center;
-            margin: 20px 0 10px 0;
-        }
-        .welcome-box h2 {
-            margin: 0;
-            font-size: 1.5rem;
-            color: var(--text-color);
-        }
-        .welcome-box p {
-            color: #94a3b8;
-            font-size: 0.95rem;
-            margin-top: 5px;
-        }
+        .welcome-box { text-align: center; margin: 20px 0; }
+        .welcome-box h2 { margin: 0; font-size: 1.5rem; }
         
-        /* Hızlı Metin Butonları (Arkadaşının botundaki gibi) */
-        .quick-prompts {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin: 15px 0;
-        }
+        .quick-prompts { display: flex; flex-direction: column; gap: 8px; margin: 15px 0; }
         .quick-btn {
             background-color: var(--panel-bg);
             border: 1px solid var(--border-color);
@@ -99,34 +159,13 @@
             border-radius: 8px;
             text-align: left;
             cursor: pointer;
-            font-size: 0.95rem;
             transition: all 0.2s;
         }
-        .quick-btn:hover {
-            border-color: var(--primary-color);
-            background-color: #273449;
-        }
+        .quick-btn:hover { border-color: var(--primary-color); background-color: var(--bg-color); }
 
-        .message {
-            max-width: 85%;
-            padding: 12px 16px;
-            border-radius: 12px;
-            line-height: 1.5;
-            word-wrap: break-word;
-        }
-        .user-message {
-            background-color: var(--user-bubble);
-            color: white;
-            align-self: flex-end;
-            border-bottom-right-radius: 2px;
-        }
-        .ai-message {
-            background-color: var(--panel-bg);
-            color: var(--text-color);
-            align-self: flex-start;
-            border: 1px solid var(--border-color);
-            border-bottom-left-radius: 2px;
-        }
+        .message { max-width: 85%; padding: 12px 16px; border-radius: 12px; line-height: 1.5; word-wrap: break-word; }
+        .user-message { background-color: var(--user-bubble); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .ai-message { background-color: var(--ai-bubble); color: var(--text-color); align-self: flex-start; border: 1px solid var(--border-color); border-bottom-left-radius: 2px; }
 
         #input-container {
             display: flex;
@@ -139,49 +178,13 @@
             margin: 0 auto;
             box-sizing: border-box;
         }
-        #user-input {
-            flex: 1;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            background-color: var(--bg-color);
-            color: white;
-            font-size: 1rem;
-            outline: none;
-        }
+        #user-input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background-color: var(--bg-color); color: var(--text-color); outline: none; }
 
-        /* Modal Stilleri */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0,0,0,0.7);
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-        .modal-content {
-            background-color: var(--panel-bg);
-            padding: 25px;
-            border-radius: 12px;
-            width: 90%;
-            max-width: 400px;
-            border: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-        .modal-content h3 { margin-top: 0; color: var(--primary-color); }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background-color: var(--panel-bg); padding: 25px; border-radius: 12px; width: 90%; max-width: 450px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 15px; }
         .form-group { display: flex; flex-direction: column; gap: 5px; }
-        .form-group label { font-size: 0.9rem; color: #94a3b8; }
-        .form-group input {
-            padding: 10px;
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
-            background-color: var(--bg-color);
-            color: white;
-            outline: none;
-        }
+        .form-group label { font-size: 0.9rem; }
+        .form-group input, .form-group textarea, .form-group select { padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); background-color: var(--bg-color); color: var(--text-color); outline: none; resize: vertical; }
         .modal-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
     </style>
 </head>
@@ -190,27 +193,34 @@
     <header>
         <div class="header-title">🔥 AteşGPT</div>
         <div class="header-buttons">
+            <button class="btn btn-danger" onclick="clearHistory()">🗑️ Temizle</button>
             <button class="btn btn-secondary" onclick="adminPaneliAc()">🔒 Admin</button>
-            <button class="btn" onclick="yeniSohbet()">🗑️ Yeni</button>
         </div>
     </header>
 
-    <div id="chat-container">
-        <div class="welcome-box">
-            <h2>Merhaba Cihangir! Bugün sana nasıl yardımcı olabilirim?</h2>
-            <p>⚡ Hızlı Başlangıç Önerileri:</p>
+    <div id="main-layout">
+        <div id="sidebar">
+            <div class="sidebar-title">📜 Sohbet Geçmişi</div>
+            <div id="history-list"></div>
         </div>
 
-        <div class="quick-prompts" id="quickPromptsArea">
-            <button class="quick-btn" onclick="hizliMesajGonder('Bugün bana ders çalışmak için ne önerebilirsin?')">💡 Bugün bana ders çalışmak için ne önerebilirsin?</button>
-            <button class="quick-btn" onclick="hizliMesajGonder('Yapay zeka teknolojileri hakkında ilginç bir bilgi ver.')">🤖 Yapay zeka hakkında ilginç bir bilgi ver</button>
-            <button class="quick-btn" onclick="hizliMesajGonder('Kısa bir motivasyon konuşması yapar mısın?')">🔥 Bana biraz motivasyon ver</button>
-        </div>
-    </div>
+        <div id="chat-area">
+            <div id="chat-container">
+                <div class="welcome-box">
+                    <h2>Merhaba Cihangir! Bugün sana nasıl yardımcı olabilirim?</h2>
+                </div>
+                <div class="quick-prompts" id="quickPromptsArea">
+                    <button class="quick-btn" onclick="hizliMesajGonder('Akran zorbalığı nedir?')">🛡️ Akran zorbalığı nedir?</button>
+                    <button class="quick-btn" onclick="hizliMesajGonder('Akran nezaketi nedir?')">🤝 Akran nezaketi nedir?</button>
+                    <button class="quick-btn" onclick="hizliMesajGonder('Bil Koleji öğretmenleri nedir?')">👨‍🏫 Bil Koleji öğretmenleri kadrosu</button>
+                </div>
+            </div>
 
-    <div id="input-container">
-        <input type="text" id="user-input" placeholder="Bir şey yaz..." onkeypress="handleKeyPress(event)">
-        <button class="btn" onclick="mesajGonder()">Gönder</button>
+            <div id="input-container">
+                <input type="text" id="user-input" placeholder="Bir şey yaz..." onkeypress="handleKeyPress(event)">
+                <button class="btn" onclick="mesajGonder()">Gönder</button>
+            </div>
+        </div>
     </div>
 
     <!-- Admin Paneli Modalı -->
@@ -219,89 +229,131 @@
             <h3>🔒 Admin Paneli</h3>
             <div class="form-group">
                 <label>Kullanıcı Adı</label>
-                <input type="text" id="kullaniciAdiInput" placeholder="Kullanıcı adı">
+                <input type="text" id="adminUser" placeholder="Kullanıcı adı">
             </div>
             <div class="form-group">
                 <label>Şifre</label>
-                <input type="password" id="adminPassword" placeholder="Şifre">
+                <input type="password" id="adminPass" placeholder="Şifre">
             </div>
             <div class="form-group">
-                <label>Hugging Face API Token</label>
-                <input type="password" id="tokenInput" placeholder="hf_...">
+                <label>Tema Rengi Seçin</label>
+                <select id="themeSelect">
+                    <option value="karanlik">Karanlık (Varsayılan)</option>
+                    <option value="tema-beyaz">Beyaz</option>
+                    <option value="tema-siyah">Siyah</option>
+                    <option value="tema-mavi">Mavi</option>
+                    <option value="tema-yesil">Yeşil</option>
+                    <option value="tema-turuncu">Turuncu</option>
+                </select>
             </div>
             <div class="form-group">
-                <label>Hugging Face Model URL</label>
-                <input type="text" id="modelUrlInput" value="https://api-inference.huggingface.co/models/Qwen/Qwen2.5-7B-Instruct">
+                <label>Yasaklı Kelimeler (Virgülle ayırın)</label>
+                <textarea id="bannedWordsInput" rows="3" placeholder="kötü, yasaklı, kelime"></textarea>
             </div>
             <div class="modal-buttons">
                 <button class="btn btn-secondary" onclick="adminPaneliKapat()">İptal</button>
-                <button class="btn" onclick="adminGirisYap()">Kaydet</button>
+                <button class="btn" onclick="adminKaydet()">Kaydet</button>
             </div>
         </div>
     </div>
 
     <script>
-        let token = localStorage.getItem("atesGpt_token") || "";
-        let modelUrl = localStorage.getItem("atesGpt_url") || "https://api-inference.huggingface.co/models/Qwen/Qwen2.5-7B-Instruct";
+        let bannedWords = JSON.parse(localStorage.getItem("atesGpt_banned")) || [];
+        let currentTheme = localStorage.getItem("atesGpt_theme") || "karanlik";
 
         window.onload = function() {
-            if(localStorage.getItem("atesGpt_token")) {
-                document.getElementById("tokenInput").value = localStorage.getItem("atesGpt_token");
-            }
-            if(localStorage.getItem("atesGpt_url")) {
-                document.getElementById("modelUrlInput").value = localStorage.getItem("atesGpt_url");
-            }
+            document.getElementById("bannedWordsInput").value = bannedWords.join(", ");
+            document.getElementById("themeSelect").value = currentTheme;
+            uygulaTema(currentTheme);
+            yukleGecmis();
         };
 
-        function adminPaneliAc() { document.getElementById("adminModal").style.display = "flex"; }
+        function uygulaTema(tema) {
+            document.body.className = "";
+            if (tema !== "karanlik") {
+                document.body.classList.add(tema);
+            }
+        }
+
+        function adminPaneliAc() {
+            document.getElementById("adminUser").value = "";
+            document.getElementById("adminPass").value = "";
+            document.getElementById("adminModal").style.display = "flex";
+        }
         function adminPaneliKapat() { document.getElementById("adminModal").style.display = "none"; }
 
-        function adminGirisYap() {
-            const k = document.getElementById("kullaniciAdiInput").value.trim();
-            const s = document.getElementById("adminPassword").value.trim();
-            const t = document.getElementById("tokenInput").value.trim();
-            const u = document.getElementById("modelUrlInput").value.trim();
+        function adminKaydet() {
+            const u = document.getElementById("adminUser").value.trim();
+            const p = document.getElementById("adminPass").value.trim();
+            const wordsRaw = document.getElementById("bannedWordsInput").value;
+            const selectedTheme = document.getElementById("themeSelect").value;
 
-            if (k === "cihangirguleryuz45" && s === "cihangir.1453.1403") {
-                if (t) { token = t; localStorage.setItem("atesGpt_token", token); }
-                if (u) { modelUrl = u; localStorage.setItem("atesGpt_url", modelUrl); }
-                alert("Başarıyla kaydedildi Cihangir!");
+            if (u === "cihangirguleryuz45" && p === "cihangir.1453.1403") {
+                bannedWords = wordsRaw.split(",")
+                                    .map(w => w.trim().toLowerCase())
+                                    .filter(w => w.length > 0);
+                localStorage.setItem("atesGpt_banned", JSON.stringify(bannedWords));
+                
+                currentTheme = selectedTheme;
+                localStorage.setItem("atesGpt_theme", currentTheme);
+                uygulaTema(currentTheme);
+                
+                alert("Admin ayarları, yasaklı kelimeler ve tema başarıyla güncellendi Cihangir!");
                 adminPaneliKapat();
             } else {
                 alert("Hatalı kullanıcı adı veya şifre!");
             }
         }
 
-        function yeniSohbet() {
-            location.reload();
+        function sohbetKaydet(rol, mesaj) {
+            let log = JSON.parse(localStorage.getItem("atesGpt_log")) || [];
+            log.push({ rol, mesaj, zaman: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+            localStorage.setItem("atesGpt_log", JSON.stringify(log));
+            yukleGecmis();
         }
 
-        function hizliMesajGonder(metin) {
-            document.getElementById('user-input').value = metin;
-            mesajGonder();
+        function yukleGecmis() {
+            const historyList = document.getElementById("history-list");
+            historyList.innerHTML = "";
+            const log = JSON.parse(localStorage.getItem("atesGpt_log")) || [];
+
+            log.filter(item => item.rol === 'user').forEach((item) => {
+                const div = document.createElement("div");
+                div.className = "history-item";
+                div.innerText = item.mesaj;
+                div.onclick = () => { alert("Geçmiş Mesaj (" + item.zaman + "): " + item.mesaj); };
+                historyList.appendChild(div);
+            });
+        }
+
+        function clearHistory() {
+            if (confirm("Tüm sohbet geçmişini silmek istediğine emin misin?")) {
+                localStorage.removeItem("atesGpt_log");
+                yukleGecmis();
+                location.reload();
+            }
         }
 
         async function mesajGonder() {
-            if (!token) {
-                token = localStorage.getItem("atesGpt_token") || "";
-            }
-            if (!token) {
-                alert("Önce Admin paneline girip Hugging Face API Token'ını kaydetmelisin!");
-                adminPaneliAc();
-                return;
-            }
-
             const inputField = document.getElementById('user-input');
             const chatContainer = document.getElementById('chat-container');
             const mesaj = inputField.value.trim();
 
             if (!mesaj) return;
 
-            // İlk mesajda hızlı butonları ve karşılama yazısını gizle (ekranı temiz tutmak için)
+            const lowerMesaj = mesaj.toLowerCase();
+            const iceriyorYasakli = bannedWords.some(word => lowerMesaj.includes(word));
+            if (iceriyorYasakli) {
+                alert("Bu mesaj yasaklı kelimeler içerdiği için gönderilemez!");
+                inputField.value = '';
+                return;
+            }
+
             const quickArea = document.getElementById('quickPromptsArea');
             if (quickArea) quickArea.style.display = 'none';
 
             chatContainer.innerHTML += `<div class="message user-message">${mesaj}</div>`;
+            sohbetKaydet('user', mesaj);
             inputField.value = '';
             chatContainer.scrollTop = chatContainer.scrollHeight;
 
@@ -309,32 +361,31 @@
             chatContainer.innerHTML += `<div id="${yukleniyorId}" class="message ai-message">AteşGPT düşünüyor... 🔥</div>`;
             chatContainer.scrollTop = chatContainer.scrollHeight;
 
-            try {
-                const response = await fetch(modelUrl, {
-                    method: "POST",
-                    headers: {
-                        "Authorization": `Bearer ${token}`,
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        inputs: mesaj,
-                        parameters: { max_new_tokens: 300, temperature: 0.7 }
-                    })
-                });
+            const ozelYanit = kontrolEtOzelBilgi(lowerMesaj);
 
-                const data = await response.json();
+            if (ozelYanit) {
+                setTimeout(() => {
+                    document.getElementById(yukleniyorId).remove();
+                    chatContainer.innerHTML += `<div class="message ai-message">${ozelYanit}</div>`;
+                    sohbetKaydet('ai', ozelYanit);
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }, 800);
+                return;
+            }
+
+            try {
+                const encodedPrompt = encodeURIComponent(mesaj);
+                const response = await fetch(`https://text.pollinations.ai/${encodedPrompt}`);
+                const aiYaniti = await response.text();
+
                 document.getElementById(yukleniyorId).remove();
 
-                let aiYaniti = "Üzgünüm, bir yanıt alınamadı.";
-                if (data && data[0] && data[0].generated_text) {
-                    aiYaniti = data[0].generated_text;
-                } else if (data && data.generated_text) {
-                    aiYaniti = data.generated_text;
-                } else if (data && data.error) {
-                    aiYaniti = "Bilgi: " + data.error;
+                if (aiYaniti) {
+                    chatContainer.innerHTML += `<div class="message ai-message">${aiYaniti}</div>`;
+                    sohbetKaydet('ai', aiYaniti);
+                } else {
+                    chatContainer.innerHTML += `<div class="message ai-message">Yanıt alınamadı.</div>`;
                 }
-
-                chatContainer.innerHTML += `<div class="message ai-message">${aiYaniti}</div>`;
                 chatContainer.scrollTop = chatContainer.scrollHeight;
 
             } catch (hata) {
@@ -344,9 +395,19 @@
             }
         }
 
-        function handleKeyPress(event) {
-            if (event.key === 'Enter') { mesajGonder(); }
+        function kontrolEtOzelBilgi(metin) {
+            if (metin.includes("akran zorbalığı")) {
+                return "Akran zorbalığı, bir veya daha fazla öğrencinin bir başka öğrenciye kasıtlı ve sürekli olarak fiziksel, sözel veya siber yollarla zarar vermesi, rahatsız etmesi durumudur. Okullarda huzuru bozan ciddi bir sorundur.";
+            }
+            if (metin.includes("akran nezaketi")) {
+                return "Akran nezaketi, öğrencilerin birbirlerine saygılı, anlayışlı ve destekleyici davranmasıdır. Empati kurarak yardımlaşmak, kaba davranışlardan kaçınmak ve herkesin kendini güvende hissetmesini sağlamaktır.";
+            }
+            if (metin.includes("bil koleji öğretmenleri") || metin.includes("öğretmenler")) {
+                return "Bil Koleji öğretmenleri ve idari kadrosu oldukça değerlidir. Bazı değerli kadromuz şunlardır: Nazlıcan - Ortaokul Müdürü, Mehmet - Rehber Öğretmen, Mustafa Kaya - Bilişim Öğretmeni, Dilara Gamze Dokurlar - İngilizce Öğretmeni. Bunlar sadece bazılarıdır, tüm öğretmenlerimize saygılar dileriz!";
+            }
+            return null;
         }
-    </script>
-</body>
+
+        function handleKeyPress(event) { if (event.key === 'Enter') mesajGonder(); }
+    </script></body>
 </html>
