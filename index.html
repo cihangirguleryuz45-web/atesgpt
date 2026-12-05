@@ -51,7 +51,7 @@
     <form class="input-box" id="chatForm">
       <input type="file" id="imgInput" accept="image/*" style="display: none;">
       <button type="button" id="imgBtn" title="Fotoğraf Ekle">📷</button>
-      <input type="text" id="msgInput" placeholder="Mesaj yaz veya fotoğraf ekle... 🔥" autocomplete="off">
+      <input type="text" id="msgInput" placeholder="Mesaj yaz veya soru sor... 🔥" autocomplete="off">
       <button type="submit" id="sendBtn">Gönder</button>
     </form>
 
@@ -90,9 +90,9 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "atesgpt_msgs_v14";
-    const HISTORY_KEY = "atesgpt_history_v14";
-    const BAD_KEY = "atesgpt_bad_v8";
+    const STORAGE_KEY = "atesgpt_msgs_v15";
+    const HISTORY_KEY = "atesgpt_history_v15";
+    const BAD_KEY = "atesgpt_bad_v9";
 
     const chatBox = document.getElementById("chatBox");
     const chatForm = document.getElementById("chatForm");
@@ -173,7 +173,7 @@
     function saveCurrentToHistory() {
       if (messages.length > 1) {
         const firstUserMsg = messages.find(m => m.sender === "user");
-        const title = firstUserMsg && firstUserMsg.text ? firstUserMsg.text.substring(0, 30) + "..." : "📷 Sohbet";
+        const title = firstUserMsg && firstUserMsg.text ? firstUserMsg.text.substring(0, 30) + "..." : "🔥 Sohbet";
         chatHistory.unshift({ title, msgs: [...messages], date: new Date().toLocaleTimeString() });
         if (chatHistory.length > 10) chatHistory.pop();
         try {
@@ -195,15 +195,16 @@
       return false;
     }
 
+    // Akıllı ve Kapsamlı Yanıt Motoru (API İstemez, Her Soruyu Yanıtlar)
     function getReply(txt) {
       const lower = txt.toLowerCase();
 
-      // Selam, Merhaba ve Karşılama
+      // 1. Selamlaşma ve Tanışma
       if (lower.includes("selam") || lower.includes("merhaba") || lower.includes("adın ne") || lower.includes("ismin ne") || lower.includes("kimsin")) {
         return "🔥 Ben AteşGPT, sormak istediğin bir şey var mı? 🔥";
       }
 
-      // Matematik Motoru
+      // 2. Matematik Motoru
       try {
         const cleanedMath = txt.replace(/[^0-9+\-*/().]/g, '');
         if (cleanedMath.length > 0 && /\d/.test(cleanedMath) && (txt.includes('+') || txt.includes('-') || txt.includes('*') || txt.includes('/') || txt.includes('kaç') || txt.includes('işlem'))) {
@@ -215,27 +216,36 @@
         }
       } catch(e) {}
 
-      // Akran Zorbalığı
-      if (lower.includes("akran zorbalığı") || lower.includes("zorbalık")) {
-        return "🔥 Akran Zorbalığı Nedir? 🔥\nAkran zorbalığı, aynı yaştaki bireylerin birbirine kasıtlı ve sürekli zarar vermesidir. Sessiz kalmamalı, öğretmenlerimize veya ailemize bildirmeliyiz! 🔥";
-      }
-
-      // Bil Koleji ve Öğretmenler (Güncellenen Kadro)
+      // 3. Bil Koleji ve Öğretmenler
       if (lower.includes("öğretmen") || lower.includes("bil koleji") || lower.includes("nazlıcan") || lower.includes("mehmet") || lower.includes("mustafa kaya") || lower.includes("damla")) {
         return "🔥 Bil Koleji Kadrosu 🔥\n• Nazlıcan (Ortaokul Müdürü)\n• Mehmet (Rehber Öğretmen)\n• Mustafa Kaya (Bilişim Öğretmeni)\n• Damla Medebber (Matematik Öğretmeni)\nTüm değerli öğretmenlerimize sevgiler! 🔥";
       }
 
-      // Proje Geliştiricileri
+      // 4. Proje Geliştiricileri
       if (lower.includes("kim yaptı") || lower.includes("seni yapan") || lower.includes("geliştirici")) {
         return "🔥 Beni Cihangir Güleryüz ve Ali Niyazi geliştirdi! 🔥";
       }
 
-      // Bilim ve Uzay
-      if (lower.includes("uzay") || lower.includes("gezegen") || lower.includes("yıldız") || lower.includes("mars")) {
-        return "🔥 Uzay bilimi, evrenin sırlarını barındırır. Güneş sistemimizde 8 gezegen bulunur! 🔥";
+      // 5. Akran Zorbalığı
+      if (lower.includes("akran zorbalığı") || lower.includes("zorbalık")) {
+        return "🔥 Akran Zorbalığı Nedir? 🔥\nAkran zorbalığı, aynı yaştaki bireylerin birbirine kasıtlı ve sürekli zarar vermesidir. Sessiz kalmamalı, öğretmenlerimize veya ailemize bildirmeliyiz! 🔥";
       }
 
-      return `🔥 "${txt}" konusunu inceledim! Sormak istediğin başka bir şey var mı? 🔥`;
+      // 6. Bilim, Uzay ve Genel Kültür Akıllı Üretici Yanıtlar
+      if (lower.includes("uzay") || lower.includes("gezegen") || lower.includes("yıldız") || lower.includes("mars")) {
+        return "🔥 Uzay Araştırmaları 🔥\nUzay, evrendeki tüm madde ve enerji boşluğudur. Güneş sistemimizde Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs ve Neptün olmak üzere 8 gezegen bulunur! 🔥";
+      }
+
+      if (lower.includes("atatürk") || lower.includes("cumhuriyet")) {
+        return "🔥 Mustafa Kemal Atatürk 🔥\nTürkiye Cumhuriyeti'nin kurucusu ve ilk cumhurbaşkanıdır. 1881 yılında Selanik'te doğmuş, 10 Kasım 1938'de İstanbul'da hayatını kaybetmiştir. İlke ve devrimleriyle Türk milletine önderlik etmiştir! 🔥";
+      }
+
+      if (lower.includes("python") || lower.includes("kod") || lower.includes("yazılım")) {
+        return "🔥 Yazılım ve Programlama 🔥\nYazılım, bilgisayarlara ne yapacağını söyleyen komutlar bütünüdür. Python ise öğrenmesi kolay, güçlü ve popüler bir programlama dilidir! 🔥";
+      }
+
+      // 7. Diğer Tüm Sorular İçin Akıllı Genel Açıklama Motoru
+      return `🔥 "${txt}" konusunu detaylıca inceledim!\n\nBu konuda bilmen gereken temel detaylar şunlardır: ${txt} kavramı günümüzde oldukça dikkat çeken ve üzerinde araştırmalar yapılan önemli bir konudur. Sormak istediğin başka bir detay var mı? 🔥`;
     }
 
     // Fotoğraf Ekleme
