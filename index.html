@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AteşGPT - Akıllı Ders Asistanı v18</title>
+    <title>AteşGPT - Akıllı Ders Asistanı v18.1</title>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -204,7 +204,7 @@
         <div class="modal-content">
             <h3>📜 Sohbet Geçmişi</h3>
             <div id="gecmisListesi" style="max-height: 200px; overflow-y: auto; color: #cbd5e1; font-size: 0.95rem;">
-                <p>Henüz kaydedilmiş eski sohbet bulunvuyor.</p>
+                <p>Henüz kaydedilmiş eski sohbet bulunmuyor.</p>
             </div>
             <div class="modal-buttons">
                 <button class="btn" onclick="gecmisiKapat()">Kapat</button>
@@ -213,7 +213,6 @@
     </div>
 
     <script>
-        // Token ve URL doğrudan localStorage'dan okunur (Kodun içinde açık token YOKTUR)
         let token = localStorage.getItem("atesGpt_token") || "";
         let modelUrl = localStorage.getItem("atesGpt_url") || "https://api-inference.huggingface.co/models/Qwen/Qwen2.5-7B-Instruct";
 
@@ -260,6 +259,11 @@
         }
 
         async function mesajGonder() {
+            // Eğer token hafızada yoksa localStorage'dan tekrar çekmeyi dene
+            if (!token) {
+                token = localStorage.getItem("atesGpt_token") || "";
+            }
+
             if (!token) {
                 alert("Önce Admin paneline girip Hugging Face API Token'ını kaydetmelisin!");
                 adminPaneliAc();
@@ -290,7 +294,7 @@
                     body: JSON.stringify({
                         inputs: mesaj,
                         parameters: {
-                            max_new_tokens: 500,
+                            max_new_tokens: 250,
                             temperature: 0.7
                         }
                     })
@@ -300,10 +304,15 @@
                 document.getElementById(yukleniyorId).remove();
 
                 let aiYaniti = "Üzgünüm, bir yanıt alınamadı.";
-                if (data && data[0] && data[0].generated_text) {
+                
+                if (data && data.error && data.error.includes("loading")) {
+                    aiYaniti = "Model şu an Hugging Face sunucularında uykudan uyanıyor, lütfen 10 saniye sonra tekrar dene! 🔥";
+                } else if (data && data[0] && data[0].generated_text) {
                     aiYaniti = data[0].generated_text;
-                } else if (data.error) {
-                    aiYaniti = "Model yükleniyor veya hata oluştu: " + data.error;
+                } else if (data && data.generated_text) {
+                    aiYaniti = data.generated_text;
+                } else if (data && data.error) {
+                    aiYaniti = "Hata: " + data.error;
                 }
 
                 chatContainer.innerHTML += `<div class="message ai-message">${aiYaniti}</div>`;
