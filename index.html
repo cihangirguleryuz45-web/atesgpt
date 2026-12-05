@@ -90,9 +90,9 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "atesgpt_msgs_v13";
-    const HISTORY_KEY = "atesgpt_history_v13";
-    const BAD_KEY = "atesgpt_bad_v7";
+    const STORAGE_KEY = "atesgpt_msgs_v14";
+    const HISTORY_KEY = "atesgpt_history_v14";
+    const BAD_KEY = "atesgpt_bad_v8";
 
     const chatBox = document.getElementById("chatBox");
     const chatForm = document.getElementById("chatForm");
@@ -133,7 +133,7 @@
     } catch(e) {}
 
     let messages = [
-      { sender: "bot", text: "🔥 Ben AteşGPT! Sormak istediğin bir şey var mı? Artık fotoğraf da ekleyebilirsin! 🔥" }
+      { sender: "bot", text: "🔥 Ben AteşGPT! Sormak istediğin bir şey var mı? 🔥" }
     ];
 
     try {
@@ -173,7 +173,7 @@
     function saveCurrentToHistory() {
       if (messages.length > 1) {
         const firstUserMsg = messages.find(m => m.sender === "user");
-        const title = firstUserMsg && firstUserMsg.text ? firstUserMsg.text.substring(0, 30) + "..." : "📷 Fotoğraflı Sohbet";
+        const title = firstUserMsg && firstUserMsg.text ? firstUserMsg.text.substring(0, 30) + "..." : "📷 Sohbet";
         chatHistory.unshift({ title, msgs: [...messages], date: new Date().toLocaleTimeString() });
         if (chatHistory.length > 10) chatHistory.pop();
         try {
@@ -198,10 +198,12 @@
     function getReply(txt) {
       const lower = txt.toLowerCase();
 
+      // Selam, Merhaba ve Karşılama
       if (lower.includes("selam") || lower.includes("merhaba") || lower.includes("adın ne") || lower.includes("ismin ne") || lower.includes("kimsin")) {
         return "🔥 Ben AteşGPT, sormak istediğin bir şey var mı? 🔥";
       }
 
+      // Matematik Motoru
       try {
         const cleanedMath = txt.replace(/[^0-9+\-*/().]/g, '');
         if (cleanedMath.length > 0 && /\d/.test(cleanedMath) && (txt.includes('+') || txt.includes('-') || txt.includes('*') || txt.includes('/') || txt.includes('kaç') || txt.includes('işlem'))) {
@@ -213,18 +215,22 @@
         }
       } catch(e) {}
 
+      // Akran Zorbalığı
       if (lower.includes("akran zorbalığı") || lower.includes("zorbalık")) {
         return "🔥 Akran Zorbalığı Nedir? 🔥\nAkran zorbalığı, aynı yaştaki bireylerin birbirine kasıtlı ve sürekli zarar vermesidir. Sessiz kalmamalı, öğretmenlerimize veya ailemize bildirmeliyiz! 🔥";
       }
 
-      if (lower.includes("öğretmen") || lower.includes("bil koleji") || lower.includes("dilara") || lower.includes("burhan") || lower.includes("damla") || lower.includes("mehmet") || lower.includes("ceyda") || lower.includes("ataberk")) {
-        return "🔥 Bil Koleji Öğretmenleri Kadrosu 🔥\n• Dilara Gamze Dokurlar\n• Burhan Gökoğuz\n• Damla Medebber\n• Mehmet\n• Ceyda\n• Ataberk Buharalı\nTüm öğretmenlerimize sevgiler! 🔥";
+      // Bil Koleji ve Öğretmenler (Güncellenen Kadro)
+      if (lower.includes("öğretmen") || lower.includes("bil koleji") || lower.includes("nazlıcan") || lower.includes("mehmet") || lower.includes("mustafa kaya") || lower.includes("damla")) {
+        return "🔥 Bil Koleji Kadrosu 🔥\n• Nazlıcan (Ortaokul Müdürü)\n• Mehmet (Rehber Öğretmen)\n• Mustafa Kaya (Bilişim Öğretmeni)\n• Damla Medebber (Matematik Öğretmeni)\nTüm değerli öğretmenlerimize sevgiler! 🔥";
       }
 
+      // Proje Geliştiricileri
       if (lower.includes("kim yaptı") || lower.includes("seni yapan") || lower.includes("geliştirici")) {
         return "🔥 Beni Cihangir Güleryüz ve Ali Niyazi geliştirdi! 🔥";
       }
 
+      // Bilim ve Uzay
       if (lower.includes("uzay") || lower.includes("gezegen") || lower.includes("yıldız") || lower.includes("mars")) {
         return "🔥 Uzay bilimi, evrenin sırlarını barındırır. Güneş sistemimizde 8 gezegen bulunur! 🔥";
       }
@@ -232,7 +238,7 @@
       return `🔥 "${txt}" konusunu inceledim! Sormak istediğin başka bir şey var mı? 🔥`;
     }
 
-    // Fotoğraf Ekleme İşlemi
+    // Fotoğraf Ekleme
     imgBtn.addEventListener("click", () => {
       imgInput.click();
     });
@@ -372,7 +378,7 @@
 
     clearBtn.addEventListener("click", () => {
       saveCurrentToHistory();
-      messages = [{ sender: "bot", text: "🔥 Ben AteşGPT! Sormak istediğin bir şey var mı? Artık fotoğraf da ekleyebilirsin! 🔥" }];
+      messages = [{ sender: "bot", text: "🔥 Ben AteşGPT! Sormak istediğin bir şey var mı? 🔥" }];
       save();
       render();
     });
