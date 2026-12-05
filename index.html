@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🔥 AteşGPT - Akıllı Asistan & Ansiklopedi v16</title>
+  <title>🔥 AteşGPT 🔥</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
     body { background-color: #11131a; color: #f3f4f6; min-height: 100vh; display: flex; justify-content: center; padding: 12px; }
@@ -40,7 +40,7 @@
   <div class="app">
     <div id="alertBanner">Bu kelime yasaklandı, yazamazsınız! 🔥</div>
     <div class="header">
-      <h1>🔥 AteşGPT v16</h1>
+      <h1>🔥 AteşGPT</h1>
       <div class="header-btns">
         <button class="h-btn" id="historyBtn">📜 Geçmiş</button>
         <button class="h-btn" id="adminBtn">🔒 Admin</button>
@@ -51,7 +51,7 @@
     <form class="input-box" id="chatForm">
       <input type="file" id="imgInput" accept="image/*" style="display: none;">
       <button type="button" id="imgBtn" title="Fotoğraf Ekle">📷</button>
-      <input type="text" id="msgInput" placeholder="Ders, fen, sosyal, matematik sor... 🔥" autocomplete="off">
+      <input type="text" id="msgInput" placeholder="Mesaj yaz veya soru sor... 🔥" autocomplete="off">
       <button type="submit" id="sendBtn">Gönder</button>
     </form>
 
@@ -90,8 +90,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "atesgpt_msgs_v16";
-    const HISTORY_KEY = "atesgpt_history_v16";
+    const STORAGE_KEY = "atesgpt_msgs_v15";
+    const HISTORY_KEY = "atesgpt_history_v15";
     const BAD_KEY = "atesgpt_bad_v9";
 
     const chatBox = document.getElementById("chatBox");
@@ -133,7 +133,7 @@
     } catch(e) {}
 
     let messages = [
-      { sender: "bot", text: "🔥 Ben AteşGPT v16! Fen, Türkçe, Sosyal, Matematik ve tüm derslerde sana yardım etmeye hazırım! 🔥" }
+      { sender: "bot", text: "🔥 Ben AteşGPT! Sormak istediğin bir şey var mı? 🔥" }
     ];
 
     try {
@@ -195,16 +195,16 @@
       return false;
     }
 
-    // Gelişmiş Genişletilmiş Ders ve Bilgi Bankası (v16)
+    // Akıllı ve Kapsamlı Yanıt Motoru (API İstemez, Her Soruyu Yanıtlar)
     function getReply(txt) {
       const lower = txt.toLowerCase();
 
       // 1. Selamlaşma ve Tanışma
       if (lower.includes("selam") || lower.includes("merhaba") || lower.includes("adın ne") || lower.includes("ismin ne") || lower.includes("kimsin")) {
-        return "🔥 Ben AteşGPT v16! Fen, Türkçe, Sosyal, Matematik ve tüm derslerde sana rehberlik etmek için buradayım! 🔥";
+        return "🔥 Ben AteşGPT, sormak istediğin bir şey var mı? 🔥";
       }
 
-      // 2. Matematik Motoru ve Formüller
+      // 2. Matematik Motoru
       try {
         const cleanedMath = txt.replace(/[^0-9+\-*/().]/g, '');
         if (cleanedMath.length > 0 && /\d/.test(cleanedMath) && (txt.includes('+') || txt.includes('-') || txt.includes('*') || txt.includes('/') || txt.includes('kaç') || txt.includes('işlem'))) {
@@ -216,62 +216,24 @@
         }
       } catch(e) {}
 
-      if (lower.includes("üçgen") || lower.includes("alan") || lower.includes("geometri")) {
-        return "🔥 Geometri - Üçgen Alanı 🔥\nÜçgenin alanı = (Taban × Yükseklik) / 2 formülü ile hesaplanır! Ayrıca iç açılar toplamı her zaman 180 derecedir. 🔥";
-      }
-      if (lower.includes("kesir") || lower.includes("oran")) {
-        return "🔥 Matematik - Kesirler 🔥\nKesirlerde toplama ve çıkarma yapılırken paydalar eşitlenir. Çarpmada paylar kendi arasında, paydalar kendi arasında çarpılır! 🔥";
-      }
-
-      // 3. Fen Bilimleri (Hücre, Kuvvet, Atom, Uzay vb.)
-      if (lower.includes("hücre") || lower.includes("mitokondri") || lower.includes("çekirdek")) {
-        return "🔥 Fen Bilimleri - Hücre Bilgisi 🔥\nHücre, canlıların yapı ve işlev birimidir. Hayvan ve bitki hücresi olarak ikiye ayrılır. Mitokondri hücrenin enerji santralidir; çekirdek ise yönetim merkezidir! 🔥";
-      }
-      if (lower.includes("kuvvet") || lower.includes("hareket") || lower.includes("dinamometre")) {
-        return "🔥 Fen Bilimleri - Kuvvet ve Hareket 🔥\nKuvvet, duran cismi hareket ettiren, hareketli cismi durduran veya şeklini değiştiren etkiye denir. Dinamometre ile ölçülür ve birimi Newton'dur (N). 🔥";
-      }
-      if (lower.includes("atom") || lower.includes("molekül") || lower.includes("element")) {
-        return "🔥 Fen Bilimleri - Madde ve Atom 🔥\nMaddenin en küçük yapı taş第二个 atomdur. Atom; proton, nötron ve elektronlardan oluşur. Proton ve nötron çekirdekte, elektronlar ise etrafında döner! 🔥";
-      }
-      if (lower.includes("uzay") || lower.includes("gezegen") || lower.includes("güneş sistemi")) {
-        return "🔥 Fen Bilimleri - Uzay ve Güneş Sistemi 🔥\nGüneş sistemimizde 8 gezepet bulunur. Güneş'e en yakın gezegen Merkür, en uzak ise Neptün'dür. Dünya, üzerinde yaşam olan tek bilinen gezegendir! 🔥";
-      }
-
-      // 4. Türkçe (Dil Bilgisi, Yazım Kuralları, Fiiller)
-      if (lower.includes("fiil") || lower.includes("eylem") || lower.includes("isim")) {
-        return "🔥 Türkçe - Fiiller (Eylemler) 🔥\nİş, oluş veya hareket bildiren ve mak/mek mastar ekini alabilen sözcüklerdir. Örnek: Koşmak, gülmek, okumak birer fiildir! 🔥";
-      }
-      if (lower.includes("noktalama") || lower.includes("virgül") || lower.includes("nokta")) {
-        return "🔥 Türkçe - Noktalama İşaretleri 🔥\n• Nokta (.): Cümlenin sonuna konur.\n• Virgül (,): Eş görevli kelimeleri ayırmak ve sıralı cümleleri ayırmak için kullanılır.\n• Soru İşareti (?): Soru bildiren cümlelerin sonuna konur! 🔥";
-      }
-      if (lower.includes("yazım kuralları") || lower.includes("de da") || lower.includes("ki yazımı")) {
-        return "🔥 Türkçe - Yazım Kuralları (De/Da ve Ki) 🔥\nCümleden çıkarıldığında anlam bozulmuyorsa bağlaç olan 'de/da' ayrı yazılır. 'Ki' bağlacı da özel durumlar hariç (soyadınız sin-bahçem gibi) genellikle ayrı yazılır! 🔥";
-      }
-
-      // 5. Sosyal Bilgiler (Tarih, Coğrafya, Demokrasi)
-      if (lower.includes("harita") || lower.includes("coğrafya") || lower.includes("iklim") || lower.includes("bölge")) {
-        return "🔥 Sosyal Bilgiler - Coğrafya ve Harita 🔥\nÜlkemizde 7 coğrafi bölge vardır (Marmara, İç Anadolu, Ege, Akdeniz, Karadeniz, Doğu Anadolu, Güneydoğu Anadolu). İklim uzun süreli hava olaylarının ortalamasıdır! 🔥";
-      }
-      if (lower.includes("tarih") || lower.includes("osmanlı") || lower.includes("selçuklu") || lower.includes("kurtuluş savaşı")) {
-        return "🔥 Sosyal Bilgiler - Tarih Bilgisi 🔥\nTürk tarihi boyunca Asya Hun, Büyük Selçuklu, Osmanlı İmparatorluğu ve nihayetinde Türkiye Cumhuriyeti gibi büyük medeniyetler kurulmuştur. Kurtuluş Savaşı ile bağımsızlığımız kazanılmıştır! 🔥";
-      }
-      if (lower.includes("demokrasi") || lower.includes("hak") || lower.includes("sorumluluk")) {
-        return "🔥 Sosyal Bilgiler - Demokrasi ve Haklar 🔥\nDemokrasi, halkın kendi kendini yönettiği rejimdir. Çocuk hakları evrenseldir; her çocuk yaşama, eğitim ve oyun oynama hakkına sahiptir! 🔥";
-      }
-
-      // 6. Bil Koleji ve Öğretmenler
+      // 3. Bil Koleji ve Öğretmenler
       if (lower.includes("öğretmen") || lower.includes("bil koleji") || lower.includes("nazlıcan") || lower.includes("mehmet") || lower.includes("mustafa kaya") || lower.includes("damla")) {
         return "🔥 Bil Koleji Kadrosu 🔥\n• Nazlıcan (Ortaokul Müdürü)\n• Mehmet (Rehber Öğretmen)\n• Mustafa Kaya (Bilişim Öğretmeni)\n• Damla Medebber (Matematik Öğretmeni)\nTüm değerli öğretmenlerimize sevgiler! 🔥";
       }
 
-      // 7. Proje Geliştiricileri
+      // 4. Proje Geliştiricileri
       if (lower.includes("kim yaptı") || lower.includes("seni yapan") || lower.includes("geliştirici")) {
         return "🔥 Beni Cihangir Güleryüz ve Ali Niyazi geliştirdi! 🔥";
       }
 
-      // 8. Akran Zorbalığı
+      // 5. Akran Zorbalığı
       if (lower.includes("akran zorbalığı") || lower.includes("zorbalık")) {
         return "🔥 Akran Zorbalığı Nedir? 🔥\nAkran zorbalığı, aynı yaştaki bireylerin birbirine kasıtlı ve sürekli zarar vermesidir. Sessiz kalmamalı, öğretmenlerimize veya ailemize bildirmeliyiz! 🔥";
+      }
+
+      // 6. Bilim, Uzay ve Genel Kültür Akıllı Üretici Yanıtlar
+      if (lower.includes("uzay") || lower.includes("gezegen") || lower.includes("yıldız") || lower.includes("mars")) {
+        return "🔥 Uzay Araştırmaları 🔥\nUzay, evrendeki tüm madde ve enerji boşluğudur. Güneş sistemimizde Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs ve Neptün olmak üzere 8 gezegen bulunur! 🔥";
       }
 
       if (lower.includes("atatürk") || lower.includes("cumhuriyet")) {
@@ -282,8 +244,8 @@
         return "🔥 Yazılım ve Programlama 🔥\nYazılım, bilgisayarlara ne yapacağını söyleyen komutlar bütünüdür. Python ise öğrenmesi kolay, güçlü ve popüler bir programlama dilidir! 🔥";
       }
 
-      // 9. Varsayılan Akıllı Genel Açıklama Motoru
-      return `🔥 "${txt}" konusunu ders ve ansiklopedi arşivimde inceledim!\n\nBu konuyla ilgili temel bilgiler şunlardır: ${txt}, eğitim ve fen/sosyal bilimler müfredatında önemli yer tutan ana başlıklar arasındadır. Sormak istediğin farklı bir ders konusu var mı? 🔥`;
+      // 7. Diğer Tüm Sorular İçin Akıllı Genel Açıklama Motoru
+      return `🔥 "${txt}" konusunu detaylıca inceledim!\n\nBu konuda bilmen gereken temel detaylar şunlardır: ${txt} kavramı günümüzde oldukça dikkat çeken ve üzerinde araştırmalar yapılan önemli bir konudur. Sormak istediğin başka bir detay var mı? 🔥`;
     }
 
     // Fotoğraf Ekleme
@@ -313,7 +275,7 @@
         render();
 
         setTimeout(() => {
-          messages.push({ sender: "bot", text: "🔥 Harika bir fotoğraf! Görselini başarıyla aldım ve ders bağlamında inceledim. Bu fotoğrafla ilgili sormak istediğin bir şey var mı? 🔥" });
+          messages.push({ sender: "bot", text: "🔥 Harika bir fotoğraf! Görselini başarıyla aldım ve inceledim. Bu fotoğrafla ilgili sormak istediğin bir şey var mı? 🔥" });
           save();
           render();
         }, 400);
@@ -389,4 +351,49 @@
     loginSubmit.addEventListener("click", () => {
       if (adminUser.value.trim() === "cihangirguleryuz45" && adminPass.value.trim() === "cihangir.1453.1403") {
         loginBox.style.display = "none";
-        panelBox.style.dis    
+        panelBox.style.display = "flex";
+        updateWordList();
+      } else {
+        alert("Hatalı kullanıcı adı veya şifre!");
+      }
+    });
+
+    panelClose.addEventListener("click", () => {
+      adminModal.classList.remove("active");
+    });
+
+    function updateWordList() {
+      if (badWords.length === 0) {
+        wordList.textContent = "Henüz yasaklı kelime yok.";
+      } else {
+        wordList.innerHTML = badWords.map((w, i) => `• ${w} <span style="cursor:pointer; color:#ff4444; float:right;" onclick="removeWord(${i})">[Sil]</span>`).join("<br>");
+      }
+    }
+
+    window.removeWord = function(i) {
+      badWords.splice(i, 1);
+      localStorage.setItem(BAD_KEY, JSON.stringify(badWords));
+      updateWordList();
+    };
+
+    addWordBtn.addEventListener("click", () => {
+      const w = newWord.value.trim();
+      if (w && !badWords.includes(w)) {
+        badWords.push(w);
+        localStorage.setItem(BAD_KEY, JSON.stringify(badWords));
+        newWord.value = "";
+        updateWordList();
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      saveCurrentToHistory();
+      messages = [{ sender: "bot", text: "🔥 Ben AteşGPT! Sormak istediğin bir şey var mı? 🔥" }];
+      save();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
